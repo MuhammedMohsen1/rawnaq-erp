@@ -625,7 +625,6 @@ class _ContractExportDialogState extends State<ContractExportDialog> {
             AppToast.build(
               tone: ToastTone.success,
               content: Text('تم تصدير عقد PDF بنجاح'),
-              duration: Duration(seconds: 3),
             ),
           );
         }

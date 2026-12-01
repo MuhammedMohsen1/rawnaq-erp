@@ -93,7 +93,7 @@ class ProjectContactActions extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       AppToast.build(
         tone: ToastTone.error,
-        duration: const Duration(seconds: 2),
+
         content: Text('تعذر فتح تطبيق الهاتف'),
       ),
     );
@@ -110,7 +110,7 @@ class ProjectContactActions extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       AppToast.build(
         tone: ToastTone.error,
-        duration: const Duration(seconds: 2),
+
         content: Text('تعذر فتح رابط خرائط جوجل'),
       ),
     );
@@ -148,7 +148,6 @@ class ProjectContactActionsLoader extends StatelessWidget {
           AppToast.build(
             tone: ToastTone.success,
             content: Text(ArabicNumberTransformer.transform(message)),
-            duration: const Duration(seconds: 1),
           ),
         );
       },

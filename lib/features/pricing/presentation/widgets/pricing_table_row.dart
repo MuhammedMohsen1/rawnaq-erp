@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -98,6 +101,21 @@ class _PricingTableRowState extends State<PricingTableRow> {
     _unitPriceFocusNode.dispose();
     _totalFocusNode.dispose();
     super.dispose();
+  }
+
+  void _prepareNumericKeyboard(PointerDownEvent event) {
+    final platform = Theme.of(context).platform;
+    if (kIsWeb ||
+        (platform != TargetPlatform.android &&
+            platform != TargetPlatform.iOS) ||
+        !_descriptionFocusNode.hasFocus) {
+      return;
+    }
+
+    // Close the alphabetic keyboard before the cost field opens its input
+    // connection. The cost field's own tap still controls focus and selection.
+    _descriptionFocusNode.unfocus();
+    unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.hide'));
   }
 
   void _handleFieldFocusChange() {
@@ -221,7 +239,7 @@ class _PricingTableRowState extends State<PricingTableRow> {
             widget.onSubmitted?.call();
           },
         );
-        final cost = !widget.showFinancials
+        final costFields = !widget.showFinancials
             ? const SizedBox.shrink()
             : _isUnitPriceMode
             ? Row(
@@ -232,11 +250,13 @@ class _PricingTableRowState extends State<PricingTableRow> {
                       controller: _quantityController,
                       focusNode: _quantityFocusNode,
                       textInputAction: TextInputAction.done,
+                      hintLocales: const [Locale('en')],
+                      textDirection: TextDirection.ltr,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                       inputFormatters: [
-                        ArabicNumberInputFormatter(),
+                        ArabicNumberInputFormatter.decimal(),
                         FilteringTextInputFormatter.allow(
                           RegExp(r'^\d*\.?\d*'),
                         ),
@@ -286,11 +306,13 @@ class _PricingTableRowState extends State<PricingTableRow> {
                       controller: _unitPriceController,
                       focusNode: _unitPriceFocusNode,
                       textInputAction: TextInputAction.done,
+                      hintLocales: const [Locale('en')],
+                      textDirection: TextDirection.ltr,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                       inputFormatters: [
-                        ArabicNumberInputFormatter(),
+                        ArabicNumberInputFormatter.decimal(),
                         FilteringTextInputFormatter.allow(
                           RegExp(r'^\d*\.?\d*'),
                         ),
@@ -380,11 +402,13 @@ class _PricingTableRowState extends State<PricingTableRow> {
                         controller: _totalController,
                         focusNode: _totalFocusNode,
                         textInputAction: TextInputAction.done,
+                        hintLocales: const [Locale('en')],
+                        textDirection: TextDirection.ltr,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
                         inputFormatters: [
-                          ArabicNumberInputFormatter(),
+                          ArabicNumberInputFormatter.decimal(),
                           FilteringTextInputFormatter.allow(
                             RegExp(r'^\d*\.?\d*'),
                           ),
@@ -417,6 +441,11 @@ class _PricingTableRowState extends State<PricingTableRow> {
                   ),
                 ],
               );
+        final cost = Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: _prepareNumericKeyboard,
+          child: costFields,
+        );
         final deleteButton = SizedBox(
           width: 36,
           height: 36,

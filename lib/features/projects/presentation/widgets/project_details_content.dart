@@ -178,7 +178,7 @@ class _LoadedContent extends StatelessWidget {
               ScaffoldMessenger.of(context).showSnackBar(
                 AppToast.build(
                   tone: ToastTone.info,
-                  duration: const Duration(seconds: 2),
+
                   content: Text('تحميل المزيد - قريباً'),
                 ),
               );
@@ -222,7 +222,7 @@ class _LoadedContent extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: const Duration(seconds: 2),
+
           content: Text('تعذر قراءة الملفات المحددة'),
         ),
       );
@@ -240,7 +240,7 @@ class _LoadedContent extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: const Duration(seconds: 2),
+
           content: Text('تم رفع المرفقات بنجاح'),
         ),
       );
@@ -281,11 +281,7 @@ class _LoadedContent extends StatelessWidget {
     final state = context.read<ProjectFinancialCubit>().state;
     if (state is ProjectFinancialLoaded) {
       ScaffoldMessenger.of(context).showSnackBar(
-        AppToast.build(
-          tone: ToastTone.success,
-          duration: const Duration(seconds: 2),
-          content: Text('تم حذف المرفق'),
-        ),
+        AppToast.build(tone: ToastTone.success, content: Text('تم حذف المرفق')),
       );
     }
   }
@@ -337,7 +333,7 @@ class _LoadedContent extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.success,
-            duration: const Duration(seconds: 2),
+
             content: Text('تم حذف المعاملة'),
           ),
         );
@@ -422,7 +418,7 @@ class _ContractActions extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: const Duration(seconds: 2),
+
           content: Text(
             ArabicNumberTransformer.transform(
               project.type == ProjectType.design
@@ -437,7 +433,7 @@ class _ContractActions extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: const Duration(seconds: 2),
+
           content: Text(
             ArabicNumberTransformer.transform('فشل تأكيد العقد: $e'),
           ),

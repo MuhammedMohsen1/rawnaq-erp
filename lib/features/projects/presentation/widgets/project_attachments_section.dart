@@ -2,6 +2,8 @@ import 'package:rawnaq/core/widgets/app_toast.dart';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:rawnaq/core/network/workspace_files.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -272,6 +274,10 @@ Future<void> _openProjectAttachment(
     return;
   }
 
+  if (WorkspaceFiles.requiresAuthentication(attachment.url)) {
+    await _downloadProjectAttachment(context, attachment);
+    return;
+  }
   final uri = Uri.parse(attachment.url);
   if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
     if (!context.mounted) return;
@@ -283,26 +289,43 @@ Future<void> _downloadProjectAttachment(
   BuildContext context,
   ProjectAttachmentEntity attachment,
 ) async {
-  if (kIsWeb) {
+  final private = WorkspaceFiles.requiresAuthentication(attachment.url);
+  if (kIsWeb && !private) {
     final uri = Uri.parse(attachment.url);
     await launchUrl(uri, mode: LaunchMode.externalApplication);
     return;
   }
 
   try {
+    final fileName = _safeFileName(attachment.originalName);
+    final options = Options(
+      headers: WorkspaceFiles.headers(attachment.url),
+      followRedirects: !private,
+    );
+    if (kIsWeb) {
+      options.responseType = ResponseType.bytes;
+      final download = await Dio().get<Uint8List>(
+        attachment.url,
+        options: options,
+      );
+      await FilePicker.platform.saveFile(
+        fileName: fileName,
+        bytes: download.data!,
+      );
+      return;
+    }
     final directory =
         await getDownloadsDirectory() ??
         await getApplicationDocumentsDirectory();
-    final fileName = _safeFileName(attachment.originalName);
     final targetPath = await _availableDownloadPath(directory.path, fileName);
 
-    await Dio().download(attachment.url, targetPath);
+    await Dio().download(attachment.url, targetPath, options: options);
 
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       AppToast.build(
         tone: ToastTone.success,
-        duration: const Duration(seconds: 2),
+
         content: Text(ArabicNumberTransformer.transform('تم تحميل: $fileName')),
         action: SnackBarAction(
           label: 'فتح',
@@ -320,7 +343,7 @@ void _showSnackBar(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(
     AppToast.build(
       tone: ToastTone.error,
-      duration: const Duration(seconds: 2),
+
       content: Text(ArabicNumberTransformer.transform(message)),
     ),
   );

@@ -61,7 +61,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
             ScaffoldMessenger.of(context).showSnackBar(
               AppToast.build(
                 tone: ToastTone.success,
-                duration: const Duration(seconds: 2),
+
                 content: Text(ArabicNumberTransformer.transform(state.message)),
               ),
             );
@@ -87,7 +87,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
             ScaffoldMessenger.of(context).showSnackBar(
               AppToast.build(
                 tone: ToastTone.error,
-                duration: const Duration(seconds: 2),
+
                 content: Text(ArabicNumberTransformer.transform(state.message)),
               ),
             );

@@ -260,7 +260,6 @@ class _PricingSummarySidebarState extends State<PricingSummarySidebar> {
         AppToast.build(
           tone: ToastTone.success,
           content: Text('تم تحديث الملاحظات من الإعدادات'),
-          duration: Duration(seconds: 2),
         ),
       );
     } catch (e) {
@@ -271,7 +270,7 @@ class _PricingSummarySidebarState extends State<PricingSummarySidebar> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: const Duration(seconds: 2),
+
           content: Text(
             ArabicNumberTransformer.transform(
               'فشل تحديث الملاحظات: ${e.toString()}',
@@ -391,12 +390,14 @@ class _PricingSummarySidebarState extends State<PricingSummarySidebar> {
               size: isMobile ? 12 : 14,
             ),
             SizedBox(width: isMobile ? 3 : 4),
-            Text(
-              'ملخص التسعير',
-              style: TextStyle(
-                fontSize: isMobile ? 11 : 12,
-                fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurface,
+            Flexible(
+              child: Text(
+                'ملخص التسعير',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
           ],
@@ -431,7 +432,7 @@ class _PricingSummarySidebarState extends State<PricingSummarySidebar> {
                       child: PricingSummaryMetricCard(
                         label: 'التكلفة',
                         valueLabel: totalCostValue,
-                        fontSize: 10,
+                        fontSize: 14,
                         compact: true,
                       ),
                     ),
@@ -441,7 +442,7 @@ class _PricingSummarySidebarState extends State<PricingSummarySidebar> {
                         label: 'الربح',
                         valueLabel: totalProfitValue,
                         valueColor: const Color(0xFF10B981),
-                        fontSize: 10,
+                        fontSize: 14,
                         compact: true,
                       ),
                     ),
@@ -468,7 +469,7 @@ class _PricingSummarySidebarState extends State<PricingSummarySidebar> {
                         child: PricingSummaryMetricCard(
                           label: 'التكلفة',
                           valueLabel: totalCostValue,
-                          fontSize: isTablet ? 10 : 11,
+                          fontSize: 14,
                           compact: true,
                         ),
                       ),
@@ -477,7 +478,7 @@ class _PricingSummarySidebarState extends State<PricingSummarySidebar> {
                           label: 'الربح',
                           valueLabel: totalProfitValue,
                           valueColor: const Color(0xFF10B981),
-                          fontSize: isTablet ? 10 : 11,
+                          fontSize: 14,
                           compact: true,
                         ),
                       ),
@@ -520,21 +521,23 @@ class _PricingSummarySidebarState extends State<PricingSummarySidebar> {
                   builder: (context, constraints) {
                     final input = TextField(
                       controller: _bulkProfitController,
+                      hintLocales: const [Locale('en')],
+                      textDirection: TextDirection.ltr,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                       inputFormatters: [
-                        ArabicNumberInputFormatter(),
+                        ArabicNumberInputFormatter.decimal(),
                         FilteringTextInputFormatter.allow(
                           RegExp(r'^\d*\.?\d{0,2}'),
                         ),
                       ],
-                      style: TextStyle(fontSize: isMobile ? 11 : 12),
+                      style: TextStyle(fontSize: 14),
                       decoration: InputDecoration(
                         hintText: 'هامش الربح %',
                         hintStyle: TextStyle(
                           color: Theme.of(context).hintColor,
-                          fontSize: isMobile ? 10 : 11,
+                          fontSize: 12,
                         ),
                         filled: true,
                         fillColor: AppColors.of(context).inputBackground,
@@ -578,7 +581,6 @@ class _PricingSummarySidebarState extends State<PricingSummarySidebar> {
                                   'تم تطبيق نسبة الربح $value% على جميع الفئات الفرعية',
                                 ),
                               ),
-                              duration: const Duration(seconds: 2),
                             ),
                           );
                         }

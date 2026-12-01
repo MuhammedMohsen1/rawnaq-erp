@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/network/workspace_files.dart';
 import 'package:rawnaq/core/utils/arabic_number_input_formatter.dart';
 import 'package:flutter/material.dart';
 
@@ -517,6 +518,7 @@ class _InstallmentCaptureChip extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                   child: Image.network(
                     capture.url,
+                    headers: WorkspaceFiles.headers(capture.url),
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) =>
                         const SizedBox(

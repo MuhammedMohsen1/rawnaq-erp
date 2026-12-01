@@ -118,7 +118,6 @@ mixin PricingItemCardImageActions on State<PricingItemCard> {
             content: Text(
               ArabicNumberTransformer.transform('فشل اختيار الصور: $e'),
             ),
-            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -165,7 +164,6 @@ mixin PricingItemCardImageActions on State<PricingItemCard> {
           AppToast.build(
             tone: ToastTone.error,
             content: Text(ArabicNumberTransformer.transform(errorMessage)),
-            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -226,7 +224,7 @@ mixin PricingItemCardImageActions on State<PricingItemCard> {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.error,
-              duration: const Duration(seconds: 2),
+
               content: Text(
                 ArabicNumberTransformer.transform(
                   'تم حذف الصورة ولكن فشل تحديث البيانات: ${e.toString()}',
@@ -243,7 +241,6 @@ mixin PricingItemCardImageActions on State<PricingItemCard> {
           AppToast.build(
             tone: ToastTone.success,
             content: Text('تم حذف الصورة بنجاح'),
-            duration: Duration(seconds: 2),
           ),
         );
       }
@@ -252,7 +249,7 @@ mixin PricingItemCardImageActions on State<PricingItemCard> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل حذف الصورة: ${e.toString()}',
@@ -313,7 +310,6 @@ mixin PricingItemCardImageActions on State<PricingItemCard> {
         AppToast.build(
           tone: ToastTone.success,
           content: Text('تم رفع الصور بنجاح'),
-          duration: Duration(seconds: 2),
         ),
       );
     } catch (e, stackTrace) {
@@ -327,7 +323,6 @@ mixin PricingItemCardImageActions on State<PricingItemCard> {
             content: Text(
               ArabicNumberTransformer.transform('فشل رفع الصور: $e'),
             ),
-            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -347,7 +342,13 @@ mixin PricingItemCardImageActions on State<PricingItemCard> {
         clipBehavior: Clip.antiAlias,
         fit: StackFit.passthrough,
         children: [
-          Center(child: Image.network(imageUrl, fit: BoxFit.fill)),
+          Center(
+            child: Image.network(
+              imageUrl,
+              fit: BoxFit.fill,
+              headers: WorkspaceFiles.headers(imageUrl),
+            ),
+          ),
           Positioned(
             top: 8,
             right: 8,
@@ -425,7 +426,6 @@ mixin PricingItemCardImageActions on State<PricingItemCard> {
           AppToast.build(
             tone: ToastTone.success,
             content: Text('تم قص الصورة بنجاح'),
-            duration: Duration(seconds: 2),
           ),
         );
       }
@@ -434,7 +434,7 @@ mixin PricingItemCardImageActions on State<PricingItemCard> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل قص الصورة: ${e.toString()}',

@@ -1,11 +1,15 @@
+import 'package:rawnaq/core/network/workspace_files.dart';
 import 'package:rawnaq/core/widgets/app_toast.dart';
 import 'package:rawnaq/core/utils/arabic_number_input_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/routing/app_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/network/network_config.dart';
 import '../../../../core/utils/date_helper.dart';
 import '../../../../core/utils/role_utils.dart';
 import '../../../auth/domain/entities/user.dart';
@@ -56,7 +60,7 @@ class _AdminUsersView extends StatelessWidget {
             tone: state.errorMessage == null
                 ? ToastTone.success
                 : ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(message),
               textDirection: TextDirection.rtl,
@@ -146,6 +150,20 @@ class _Toolbar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
+        if (!NetworkConfig.isolatedWorkspace) ...[
+          _ToolbarIconButton(
+            tooltip: 'إدارة الشركات والاشتراكات',
+            icon: Icons.admin_panel_settings_outlined,
+            onPressed: () => context.push(AppRoutes.subscriptions),
+          ),
+          const SizedBox(width: 8),
+          _ToolbarIconButton(
+            tooltip: 'طلبات إنشاء الحساب',
+            icon: Icons.business_outlined,
+            onPressed: () => context.push(AppRoutes.tenantRequests),
+          ),
+          const SizedBox(width: 8),
+        ],
         _ToolbarIconButton(
           tooltip: 'تحديث',
           icon: Icons.refresh,
@@ -393,7 +411,10 @@ class _UserRow extends StatelessWidget {
             backgroundColor: AppColors.of(context).surfaceColor,
             backgroundImage: user.avatar == null
                 ? null
-                : NetworkImage(user.avatar!),
+                : NetworkImage(
+                    user.avatar!,
+                    headers: WorkspaceFiles.headers(user.avatar!),
+                  ),
             child: user.avatar == null
                 ? Text(
                     ArabicNumberTransformer.transform(

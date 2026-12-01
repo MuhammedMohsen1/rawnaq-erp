@@ -77,7 +77,6 @@ class _PricingNotesEditorState extends State<PricingNotesEditor> {
           tone: ToastTone.success,
           content: Text('تم حفظ ملاحظات عرض السعر بنجاح'),
           margin: const EdgeInsets.all(16),
-          duration: const Duration(seconds: 2),
         ),
       );
     } catch (e) {

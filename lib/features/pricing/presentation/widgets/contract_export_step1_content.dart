@@ -90,6 +90,7 @@ class ContractExportStep1Content extends StatelessWidget {
               vertical: 16,
             ),
           ),
+          hintLocales: const [Locale('en')],
           keyboardType: TextInputType.number,
           maxLength: 12,
           textDirection: TextDirection.ltr,
@@ -251,6 +252,7 @@ class ContractExportStep1Content extends StatelessWidget {
           TextField(
             inputFormatters: const [ArabicNumberInputFormatter()],
             controller: executionDurationDaysController,
+            hintLocales: const [Locale('en')],
             keyboardType: TextInputType.number,
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.left,

@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/network/workspace_files.dart';
 import 'package:rawnaq/core/widgets/app_toast.dart';
 import 'package:rawnaq/core/utils/arabic_number_input_formatter.dart';
 import 'package:dio/dio.dart';
@@ -210,11 +211,7 @@ class _LinkifiedMessageTextState extends State<_LinkifiedMessageText> {
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      AppToast.build(
-        tone: ToastTone.error,
-        duration: const Duration(seconds: 2),
-        content: Text('تعذر فتح الرابط'),
-      ),
+      AppToast.build(tone: ToastTone.error, content: Text('تعذر فتح الرابط')),
     );
   }
 }
@@ -325,6 +322,7 @@ class DesignAttachmentBubble extends StatelessWidget {
                   onTap: () => _openFullscreenImage(context),
                   child: Image.network(
                     media.previewUrl!,
+                    headers: WorkspaceFiles.headers(media.previewUrl!),
                     fit: BoxFit.contain,
                     width: double.infinity,
                     height: double.infinity,
@@ -387,6 +385,7 @@ class DesignAttachmentBubble extends StatelessWidget {
                         borderRadius: BorderRadius.circular(18),
                         child: Image.network(
                           media.previewUrl!,
+                          headers: WorkspaceFiles.headers(media.previewUrl!),
                           fit: BoxFit.contain,
                           errorBuilder: (_, _, _) => Container(
                             color: AppColors.of(context).cardBackground,
@@ -514,6 +513,7 @@ class _DesignVideoPreviewState extends State<DesignVideoPreview> {
     super.initState();
     _controller = VideoPlayerController.networkUrl(
       Uri.parse(widget.media.downloadUrl!),
+      httpHeaders: WorkspaceFiles.headers(widget.media.downloadUrl!),
     );
     _controller
         .initialize()
@@ -656,6 +656,7 @@ class _FullscreenVideoDialogState extends State<_FullscreenVideoDialog> {
     super.initState();
     _controller = VideoPlayerController.networkUrl(
       Uri.parse(widget.media.downloadUrl!),
+      httpHeaders: WorkspaceFiles.headers(widget.media.downloadUrl!),
     );
     _controller.initialize().then((_) {
       if (!mounted) return;
@@ -988,13 +989,28 @@ Future<void> downloadDesignMedia(
     return;
   }
 
-  if (kIsWeb) {
+  final private = WorkspaceFiles.requiresAuthentication(url);
+  if (kIsWeb && !private) {
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     return;
   }
 
   try {
     final fileName = _safeDesignMediaFileName(media.name);
+    if (kIsWeb) {
+      final download = await DioHelper.dio.get<Uint8List>(
+        url,
+        options: Options(
+          responseType: ResponseType.bytes,
+          followRedirects: false,
+        ),
+      );
+      await FilePicker.platform.saveFile(
+        fileName: fileName,
+        bytes: download.data!,
+      );
+      return;
+    }
     final targetPath = await FilePicker.platform.saveFile(
       dialogTitle: 'حفظ الملف',
       fileName: fileName,
@@ -1004,14 +1020,17 @@ Future<void> downloadDesignMedia(
     await DioHelper.dio.download(
       url,
       targetPath,
-      options: Options(responseType: ResponseType.bytes),
+      options: Options(
+        responseType: ResponseType.bytes,
+        followRedirects: !private,
+      ),
     );
 
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       AppToast.build(
         tone: ToastTone.success,
-        duration: const Duration(seconds: 2),
+
         content: Text(ArabicNumberTransformer.transform('تم تحميل: $fileName')),
         action: SnackBarAction(
           label: 'فتح',
@@ -1029,7 +1048,7 @@ void _showDesignMediaSnackBar(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(
     AppToast.build(
       tone: ToastTone.error,
-      duration: const Duration(seconds: 2),
+
       content: Text(ArabicNumberTransformer.transform(message)),
     ),
   );

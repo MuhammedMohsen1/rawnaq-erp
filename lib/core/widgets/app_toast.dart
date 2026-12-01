@@ -9,7 +9,6 @@ class AppToast {
   static SnackBar build({
     required ToastTone tone,
     required Widget content,
-    Duration? duration,
     EdgeInsetsGeometry? margin,
     SnackBarAction? action,
   }) {
@@ -45,7 +44,7 @@ class AppToast {
       behavior: SnackBarBehavior.floating,
       elevation: 2,
       backgroundColor: background,
-      duration: duration ?? const Duration(seconds: 4),
+      duration: const Duration(milliseconds: 300),
       margin: margin,
       action: action == null || foreground == null
           ? action

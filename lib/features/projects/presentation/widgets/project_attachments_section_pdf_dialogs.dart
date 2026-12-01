@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/network/workspace_files.dart';
 import 'package:rawnaq/core/widgets/app_toast.dart';
 import 'package:rawnaq/core/utils/arabic_number_input_formatter.dart';
 import 'dart:io';
@@ -291,6 +292,7 @@ class _PdfAttachmentPreviewState extends State<_PdfAttachmentPreview> {
                       onPointerPanZoomUpdate: _handlePanZoomUpdate,
                       child: SfPdfViewer.network(
                         widget.attachment.url,
+                        headers: WorkspaceFiles.headers(widget.attachment.url),
                         controller: _controller,
                         pageLayoutMode: PdfPageLayoutMode.single,
                         canShowPaginationDialog: false,
@@ -392,7 +394,10 @@ class _PdfMarkupEditorDialogState extends State<_PdfMarkupEditorDialog> {
     try {
       final response = await Dio().get<List<int>>(
         widget.attachment.url,
-        options: Options(responseType: ResponseType.bytes),
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: WorkspaceFiles.headers(widget.attachment.url),
+        ),
       );
       setState(() {
         _pdfBytes = response.data ?? <int>[];
@@ -1074,7 +1079,7 @@ void _showSnackBar(
   ScaffoldMessenger.of(context).showSnackBar(
     AppToast.build(
       tone: tone,
-      duration: const Duration(seconds: 2),
+
       content: Text(ArabicNumberTransformer.transform(message)),
     ),
   );

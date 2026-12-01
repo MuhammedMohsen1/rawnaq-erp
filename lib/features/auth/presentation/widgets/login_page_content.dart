@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/network/network_config.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_text_field.dart';
 import '../bloc/auth_bloc.dart';
+import '../../../tenants/presentation/widgets/tenant_request_dialog.dart';
 
 class LoginPageContent extends StatefulWidget {
   const LoginPageContent({super.key});
@@ -103,6 +105,15 @@ class _LoginPageContentState extends State<LoginPageContent> {
                   },
                 ),
                 const SizedBox(height: 24),
+                if (!NetworkConfig.isolatedWorkspace)
+                  TextButton(
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (context) => const TenantRequestDialog(),
+                    ),
+                    child: const Text('طلب إنشاء حساب'),
+                  ),
                 const _LoginHelpText(),
                 const SizedBox(height: 40),
               ],

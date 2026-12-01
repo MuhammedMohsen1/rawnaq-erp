@@ -40,7 +40,6 @@ class _LoginPageState extends State<LoginPage> {
                 tone: ToastTone.error,
                 content: Text(ArabicNumberTransformer.transform(state.message)),
                 margin: const EdgeInsets.all(16),
-                duration: const Duration(seconds: 2),
               ),
             );
           }

@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/network/workspace_files.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -96,7 +97,7 @@ class PricingStatChip extends StatelessWidget {
         ArabicNumberTransformer.transform('$formattedValue $suffix'),
         textDirection: TextDirection.ltr,
         style: AppTextStyles.of(context).bodySmall.copyWith(
-          fontSize: 11,
+          fontSize: 12,
           color: color,
           fontWeight: FontWeight.w700,
         ),
@@ -137,7 +138,7 @@ class PricingStatCard extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyles.of(context).bodySmall.copyWith(
-            fontSize: 10,
+            fontSize: 12,
             color: color,
             fontWeight: FontWeight.w700,
           ),
@@ -276,6 +277,7 @@ class _PricingImagePreviewState extends State<PricingImagePreview> {
                   Positioned.fill(
                     child: Image.network(
                       currentImage,
+                      headers: WorkspaceFiles.headers(currentImage),
                       fit: BoxFit.cover,
                       width: double.infinity,
                       height: double.infinity,
@@ -454,6 +456,7 @@ class _PricingImagePreviewState extends State<PricingImagePreview> {
                           borderRadius: BorderRadius.circular(5),
                           child: Image.network(
                             imageUrl,
+                            headers: WorkspaceFiles.headers(imageUrl),
                             width: 44,
                             height: 44,
                             fit: BoxFit.cover,

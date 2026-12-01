@@ -55,7 +55,6 @@ class _ProjectListItemCardState extends State<ProjectListItemCard> {
         AppToast.build(
           tone: ToastTone.success,
           content: Text(ArabicNumberTransformer.transform(message)),
-          duration: const Duration(seconds: 1),
         ),
       );
     }

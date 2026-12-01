@@ -24,6 +24,12 @@ import '../../features/financial/presentation/cubit/financial_cubit.dart';
 import '../../features/dashboard/data/datasources/dashboard_api_datasource.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 
+import '../../features/tenants/data/datasources/tenant_remote_data_source.dart';
+import '../../features/tenants/data/repositories/tenant_repository_impl.dart';
+import '../../features/tenants/domain/repositories/tenant_repository.dart';
+import '../../features/tenants/domain/usecases/tenant_usecases.dart';
+import '../../features/tenants/presentation/cubit/tenant_request_cubit.dart';
+
 final getIt = GetIt.instance;
 
 Future<void> setupDI() async {
@@ -39,6 +45,14 @@ Future<void> setupDI() async {
 
   // Network initialization
   DioHelper.init();
+
+  getIt.registerLazySingleton(() => TenantRemoteDataSource());
+  getIt.registerLazySingleton<TenantRepository>(
+    () => TenantRepositoryImpl(getIt()),
+  );
+  getIt.registerLazySingleton(() => SubmitTenantRequest(getIt()));
+  getIt.registerLazySingleton(() => ManageTenants(getIt()));
+  getIt.registerFactory(() => TenantRequestCubit(getIt()));
 
   // Auth Repository (using real implementation with backend API)
   getIt.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl());

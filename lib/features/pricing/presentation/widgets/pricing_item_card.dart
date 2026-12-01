@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/network/workspace_files.dart';
 import 'package:rawnaq/core/widgets/app_toast.dart';
 import 'dart:io';
 import 'dart:math' as math;
@@ -615,7 +616,6 @@ class _PricingItemCardState extends State<PricingItemCard>
           AppToast.build(
             tone: ToastTone.success,
             content: Text('تم حذف العنصر بنجاح'),
-            duration: Duration(seconds: 2),
           ),
         );
         // Notify parent to refresh data
@@ -626,7 +626,7 @@ class _PricingItemCardState extends State<PricingItemCard>
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل حذف العنصر: ${e.toString()}',
@@ -761,6 +761,8 @@ class _PricingItemCardState extends State<PricingItemCard>
               TextField(
                 controller: countController,
                 autofocus: true,
+                hintLocales: const [Locale('en')],
+                textDirection: TextDirection.ltr,
                 keyboardType: TextInputType.number,
                 inputFormatters: [
                   ArabicNumberInputFormatter(),
@@ -882,7 +884,6 @@ class _PricingItemCardState extends State<PricingItemCard>
                     : 'تم إنشاء ${options.count} نسخ من العنصر بنجاح',
               ),
             ),
-            duration: Duration(seconds: 2),
           ),
         );
       }
@@ -891,7 +892,7 @@ class _PricingItemCardState extends State<PricingItemCard>
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل نسخ العنصر: ${e.toString()}',
@@ -953,7 +954,6 @@ class _PricingItemCardState extends State<PricingItemCard>
                     : 'تم إنشاء ${options.count} نسخ من البند الفرعية بنجاح',
               ),
             ),
-            duration: Duration(seconds: 2),
           ),
         );
       }
@@ -962,7 +962,7 @@ class _PricingItemCardState extends State<PricingItemCard>
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل نسخ البند الفرعية: ${e.toString()}',
@@ -1084,7 +1084,6 @@ class _PricingItemCardState extends State<PricingItemCard>
             AppToast.build(
               tone: ToastTone.success,
               content: Text('تم تحديث العنصر بنجاح'),
-              duration: Duration(seconds: 2),
             ),
           );
         }
@@ -1093,7 +1092,7 @@ class _PricingItemCardState extends State<PricingItemCard>
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.error,
-              duration: const Duration(seconds: 2),
+
               content: Text(
                 ArabicNumberTransformer.transform(
                   'فشل تحديث العنصر: ${e.toString()}',
@@ -1214,7 +1213,6 @@ class _PricingItemCardState extends State<PricingItemCard>
             AppToast.build(
               tone: ToastTone.success,
               content: Text('تم تحديث البند الفرعية بنجاح'),
-              duration: Duration(seconds: 2),
             ),
           );
         }
@@ -1223,7 +1221,7 @@ class _PricingItemCardState extends State<PricingItemCard>
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.error,
-              duration: const Duration(seconds: 2),
+
               content: Text(
                 ArabicNumberTransformer.transform(
                   'فشل تحديث البند الفرعية: ${e.toString()}',
@@ -1301,7 +1299,6 @@ class _PricingItemCardState extends State<PricingItemCard>
           AppToast.build(
             tone: ToastTone.success,
             content: Text('تم حذف البند الفرعية بنجاح'),
-            duration: Duration(seconds: 2),
           ),
         );
         // Notify parent to refresh data
@@ -1312,7 +1309,7 @@ class _PricingItemCardState extends State<PricingItemCard>
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل حذف البند الفرعية: ${e.toString()}',
@@ -1488,7 +1485,6 @@ class _PricingItemCardState extends State<PricingItemCard>
           AppToast.build(
             tone: ToastTone.success,
             content: Text('تم حذف العنصر بنجاح'),
-            duration: Duration(seconds: 1),
           ),
         );
       }
@@ -1497,7 +1493,7 @@ class _PricingItemCardState extends State<PricingItemCard>
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل حذف العنصر: ${e.toString()}',
@@ -1618,7 +1614,7 @@ class _PricingItemCardState extends State<PricingItemCard>
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل تحديث حالة الظهور: ${e.toString()}',
@@ -1683,7 +1679,7 @@ class _PricingItemCardState extends State<PricingItemCard>
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل تحديث حالة ظهور العنصر: ${e.toString()}',
@@ -1742,7 +1738,7 @@ class _PricingItemCardState extends State<PricingItemCard>
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل تحديث حالة الظهور: ${e.toString()}',

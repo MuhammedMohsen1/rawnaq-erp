@@ -67,7 +67,7 @@ class _ImageCropDialogState extends State<ImageCropDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: const Duration(seconds: 2),
+
           content: Text('فشل في قص الصورة'),
         ),
       );

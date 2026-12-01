@@ -40,10 +40,9 @@ class PricingSummaryMetricCard extends StatelessWidget {
         children: [
           Text(
             ArabicNumberTransformer.transform(label),
-            style: AppTextStyles.of(context).caption.copyWith(
-              fontSize: compact ? 7 : 8,
-              color: AppColors.of(context).textSecondary,
-            ),
+            style: AppTextStyles.of(
+              context,
+            ).caption.copyWith(color: AppColors.of(context).textSecondary),
           ),
           Text(
             ArabicNumberTransformer.transform(valueLabel),
@@ -80,11 +79,11 @@ class PricingSummaryDeductionSummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textStyle = AppTextStyles.of(context).bodySmall.copyWith(
-      fontSize: isMobile ? 9 : (isTablet ? 10 : 11),
+      fontSize: 12,
       color: AppColors.of(context).textSecondary,
     );
     final valueStyle = AppTextStyles.of(context).bodyMedium.copyWith(
-      fontSize: isMobile ? 10 : (isTablet ? 11 : 12),
+      fontSize: 14,
       fontWeight: FontWeight.w700,
       color: AppColors.of(context).textPrimary,
     );
@@ -191,7 +190,7 @@ class PricingSummaryNotesEditor extends StatelessWidget {
                 Text(
                   'ملاحظات التسعير',
                   style: AppTextStyles.of(context).caption.copyWith(
-                    fontSize: isMobile ? 10 : 11,
+                    fontSize: 12,
                     color: AppColors.of(context).textSecondary,
                   ),
                 ),
@@ -270,7 +269,7 @@ class PricingSummaryNotesEditor extends StatelessWidget {
                             hintStyle: AppTextStyles.of(context).bodySmall
                                 .copyWith(
                                   color: AppColors.of(context).textMuted,
-                                  fontSize: isMobile ? 10 : 11,
+                                  fontSize: 12,
                                 ),
                             filled: true,
                             fillColor: AppColors.of(context).inputBackground,
@@ -299,7 +298,7 @@ class PricingSummaryNotesEditor extends StatelessWidget {
                             ),
                           ),
                           textInputAction: TextInputAction.done,
-                          style: TextStyle(fontSize: isMobile ? 11 : 12),
+                          style: TextStyle(fontSize: 14),
                         ),
                       ),
                       if (noteControllers.length > 1)
@@ -372,7 +371,7 @@ class PricingSummaryDeductionControl extends StatelessWidget {
             Text(
               'قيمة الخصم',
               style: AppTextStyles.of(context).caption.copyWith(
-                fontSize: isMobile ? 10 : 11,
+                fontSize: 12,
                 color: AppColors.of(context).textSecondary,
               ),
             ),
@@ -387,21 +386,23 @@ class PricingSummaryDeductionControl extends StatelessWidget {
             TextField(
               controller: deductionController,
               focusNode: deductionFocusNode,
+              hintLocales: const [Locale('en')],
+              textDirection: TextDirection.ltr,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
               inputFormatters: [
-                ArabicNumberInputFormatter(),
+                ArabicNumberInputFormatter.decimal(),
                 FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}')),
               ],
               style: AppTextStyles.of(
                 context,
-              ).bodyMedium.copyWith(fontSize: isMobile ? 11 : 12),
+              ).bodyMedium.copyWith(fontSize: 14),
               decoration: InputDecoration(
                 hintText: 'أدخل الخصم (KD)',
                 hintStyle: AppTextStyles.of(context).bodySmall.copyWith(
                   color: AppColors.of(context).textMuted,
-                  fontSize: isMobile ? 10 : 11,
+                  fontSize: 12,
                 ),
                 filled: true,
                 fillColor: AppColors.of(context).inputBackground,
@@ -791,7 +792,7 @@ class _PdfOptionCheckbox extends StatelessWidget {
             child: Text(
               ArabicNumberTransformer.transform(label),
               style: AppTextStyles.of(context).caption.copyWith(
-                fontSize: isMobile ? 10 : 11,
+                fontSize: 12,
                 color: AppColors.of(context).textSecondary,
               ),
             ),

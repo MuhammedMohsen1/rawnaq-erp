@@ -2,10 +2,16 @@ import 'package:rawnaq/core/constants/endpoints.dart';
 import 'package:flutter/foundation.dart';
 
 class NetworkConfig {
+  static const isolatedWorkspace = bool.fromEnvironment(
+    'RAWNAQ_ISOLATED_WORKSPACE',
+  );
+  static const protectedUploads =
+      isolatedWorkspace || bool.fromEnvironment('RAWNAQ_PROTECTED_UPLOADS');
+
   // Environment-specific base URLs
   static const String _devBaseUrl = ApiEndpoints.baseUrl;
   static const String _devAltBaseUrl = ApiEndpoints.baseUrl;
-  static const String _prodBaseUrl = 'https://api.beenedeek.com/api/v1';
+  static const String _prodBaseUrl = ApiEndpoints.baseUrl;
 
   /// Get the appropriate base URL based on environment and platform
   static String get baseUrl {

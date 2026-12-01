@@ -911,7 +911,7 @@ class _AddTaskDialogState extends State<AddTaskDialog>
     ScaffoldMessenger.of(context).showSnackBar(
       AppToast.build(
         tone: ToastTone.error,
-        duration: const Duration(seconds: 2),
+
         content: Text(ArabicNumberTransformer.transform(message)),
       ),
     );

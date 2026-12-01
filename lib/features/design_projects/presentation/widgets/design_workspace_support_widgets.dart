@@ -121,7 +121,7 @@ class DesignWorkspaceProjectHeader extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: const Duration(seconds: 2),
+
           content: Text('تم تعليم مشروع التصميم كمكتمل'),
         ),
       );
@@ -130,7 +130,7 @@ class DesignWorkspaceProjectHeader extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: const Duration(seconds: 2),
+
           content: Text(
             ArabicNumberTransformer.transform('فشل إكمال المشروع: $error'),
           ),

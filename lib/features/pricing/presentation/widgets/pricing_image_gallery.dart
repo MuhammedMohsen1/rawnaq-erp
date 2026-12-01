@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/network/workspace_files.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 
@@ -86,6 +87,7 @@ class _MainImageDisplay extends StatelessWidget {
             // Image
             Image.network(
               imageUrl,
+              headers: WorkspaceFiles.headers(imageUrl),
               fit: BoxFit.cover,
               width: double.infinity,
               height: double.infinity,
@@ -218,6 +220,7 @@ class _ThumbnailsRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4),
                 child: Image.network(
                   imageUrl,
+                  headers: WorkspaceFiles.headers(imageUrl),
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(

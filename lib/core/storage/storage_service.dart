@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../constants/app_constants.dart';
+import '../network/network_config.dart';
 
 abstract class StorageService {
   Future<void> setToken(String token);
@@ -42,6 +43,12 @@ abstract class StorageService {
 
 class StorageServiceImpl implements StorageService {
   late SharedPreferences _prefs;
+  static const _workspaceKeyPrefix = 'rawnaq.workspace:';
+  final _scope = NetworkConfig.isolatedWorkspace
+      ? '$_workspaceKeyPrefix${NetworkConfig.baseUrl}:'
+      : '';
+
+  String _key(String key) => '$_scope$key';
 
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
@@ -49,58 +56,58 @@ class StorageServiceImpl implements StorageService {
 
   @override
   Future<void> setToken(String token) async {
-    await _prefs.setString(AppConstants.tokenKey, token);
+    await _prefs.setString(_key(AppConstants.tokenKey), token);
   }
 
+  String? get cachedToken => _prefs.getString(_key(AppConstants.tokenKey));
+
   @override
-  Future<String?> getToken() async {
-    return _prefs.getString(AppConstants.tokenKey);
-  }
+  Future<String?> getToken() async => cachedToken;
 
   @override
   Future<void> clearToken() async {
-    await _prefs.remove(AppConstants.tokenKey);
+    await _prefs.remove(_key(AppConstants.tokenKey));
   }
 
   @override
   Future<void> setRefreshToken(String token) async {
-    await _prefs.setString(AppConstants.refreshTokenKey, token);
+    await _prefs.setString(_key(AppConstants.refreshTokenKey), token);
   }
 
   @override
   Future<String?> getRefreshToken() async {
-    return _prefs.getString(AppConstants.refreshTokenKey);
+    return _prefs.getString(_key(AppConstants.refreshTokenKey));
   }
 
   @override
   Future<void> clearRefreshToken() async {
-    await _prefs.remove(AppConstants.refreshTokenKey);
+    await _prefs.remove(_key(AppConstants.refreshTokenKey));
   }
 
   @override
   Future<void> setSessionId(String sessionId) async {
-    await _prefs.setString(AppConstants.sessionIdKey, sessionId);
+    await _prefs.setString(_key(AppConstants.sessionIdKey), sessionId);
   }
 
   @override
   Future<String?> getSessionId() async {
-    return _prefs.getString(AppConstants.sessionIdKey);
+    return _prefs.getString(_key(AppConstants.sessionIdKey));
   }
 
   @override
   Future<void> clearSessionId() async {
-    await _prefs.remove(AppConstants.sessionIdKey);
+    await _prefs.remove(_key(AppConstants.sessionIdKey));
   }
 
   @override
   Future<void> setUserData(Map<String, dynamic> userData) async {
     final jsonString = json.encode(userData);
-    await _prefs.setString(AppConstants.userDataKey, jsonString);
+    await _prefs.setString(_key(AppConstants.userDataKey), jsonString);
   }
 
   @override
   Future<Map<String, dynamic>?> getUserData() async {
-    final jsonString = _prefs.getString(AppConstants.userDataKey);
+    final jsonString = _prefs.getString(_key(AppConstants.userDataKey));
     if (jsonString != null) {
       return json.decode(jsonString) as Map<String, dynamic>;
     }
@@ -109,72 +116,80 @@ class StorageServiceImpl implements StorageService {
 
   @override
   Future<void> clearUserData() async {
-    await _prefs.remove(AppConstants.userDataKey);
+    await _prefs.remove(_key(AppConstants.userDataKey));
   }
 
   @override
   Future<void> setLanguage(String language) async {
-    await _prefs.setString(AppConstants.languageKey, language);
+    await _prefs.setString(_key(AppConstants.languageKey), language);
   }
 
   @override
   Future<String?> getLanguage() async {
-    return _prefs.getString(AppConstants.languageKey);
+    return _prefs.getString(_key(AppConstants.languageKey));
   }
 
   @override
   Future<void> setTheme(String theme) async {
-    await _prefs.setString(AppConstants.themeKey, theme);
+    await _prefs.setString(_key(AppConstants.themeKey), theme);
   }
 
   @override
   Future<String?> getTheme() async {
-    return _prefs.getString(AppConstants.themeKey);
+    return _prefs.getString(_key(AppConstants.themeKey));
   }
 
   @override
   Future<void> setOnboardingCompleted(bool completed) async {
-    await _prefs.setBool(AppConstants.onboardingKey, completed);
+    await _prefs.setBool(_key(AppConstants.onboardingKey), completed);
   }
 
   @override
   Future<bool> getOnboardingCompleted() async {
-    return _prefs.getBool(AppConstants.onboardingKey) ?? false;
+    return _prefs.getBool(_key(AppConstants.onboardingKey)) ?? false;
   }
 
   // FCM Token methods
   @override
   Future<void> setFCMToken(String token) async {
-    await _prefs.setString(AppConstants.fcmTokenKey, token);
+    await _prefs.setString(_key(AppConstants.fcmTokenKey), token);
   }
 
   @override
   Future<String?> getFCMToken() async {
-    return _prefs.getString(AppConstants.fcmTokenKey);
+    return _prefs.getString(_key(AppConstants.fcmTokenKey));
   }
 
   @override
   Future<void> clearFCMToken() async {
-    await _prefs.remove(AppConstants.fcmTokenKey);
+    await _prefs.remove(_key(AppConstants.fcmTokenKey));
   }
 
   @override
   Future<void> setFCMTokenRefreshTime(String timestamp) async {
-    await _prefs.setString(AppConstants.fcmTokenRefreshTimeKey, timestamp);
+    await _prefs.setString(
+      _key(AppConstants.fcmTokenRefreshTimeKey),
+      timestamp,
+    );
   }
 
   @override
   Future<String?> getFCMTokenRefreshTime() async {
-    return _prefs.getString(AppConstants.fcmTokenRefreshTimeKey);
+    return _prefs.getString(_key(AppConstants.fcmTokenRefreshTimeKey));
   }
 
   @override
   Future<void> clearFCMTokenRefreshTime() async {
-    await _prefs.remove(AppConstants.fcmTokenRefreshTimeKey);
+    await _prefs.remove(_key(AppConstants.fcmTokenRefreshTimeKey));
   }
 
   @override
   Future<void> clearAll() async {
-    await _prefs.clear();
+    final keys = _prefs.getKeys().where(
+      (key) => _scope.isEmpty
+          ? !key.startsWith(_workspaceKeyPrefix)
+          : key.startsWith(_scope),
+    );
+    await Future.wait(keys.map(_prefs.remove));
   }
 }

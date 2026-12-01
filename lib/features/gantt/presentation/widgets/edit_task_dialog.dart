@@ -610,7 +610,7 @@ class _EditTaskDialogState extends State<EditTaskDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: const Duration(seconds: 2),
+
           content: Text('يرجى اختيار الموظف المسؤول'),
         ),
       );
@@ -666,7 +666,7 @@ class _EditTaskDialogState extends State<EditTaskDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: const Duration(seconds: 2),
+
           content: Text('تعذر حفظ التغييرات'),
         ),
       );

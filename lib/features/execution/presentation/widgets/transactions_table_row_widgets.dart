@@ -469,7 +469,7 @@ void showDeleteInstallmentConfirmation(
                 ScaffoldMessenger.of(context).showSnackBar(
                   AppToast.build(
                     tone: ToastTone.error,
-                    duration: const Duration(seconds: 2),
+
                     content: Text(ArabicNumberTransformer.transform(message)),
                   ),
                 );
@@ -704,7 +704,7 @@ class _AddExpenseRowState extends State<AddExpenseRow> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.warning,
-          duration: Duration(seconds: 2),
+
           content: Text('يرجى إدخال اسم المصروف'),
         ),
       );
@@ -721,7 +721,7 @@ class _AddExpenseRowState extends State<AddExpenseRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.warning,
-            duration: Duration(seconds: 2),
+
             content: Text('يرجى إدخال مبلغ صحيح'),
           ),
         );
@@ -737,7 +737,7 @@ class _AddExpenseRowState extends State<AddExpenseRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.warning,
-            duration: Duration(seconds: 2),
+
             content: Text('يرجى إدخال سعر الوحدة والكمية'),
           ),
         );
@@ -764,7 +764,7 @@ class _AddExpenseRowState extends State<AddExpenseRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.success,
-            duration: Duration(seconds: 2),
+
             content: Text('تم إضافة المصروف بنجاح'),
           ),
         );
@@ -775,7 +775,7 @@ class _AddExpenseRowState extends State<AddExpenseRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل إضافة المصروف: ${e.toString()}',
@@ -1116,7 +1116,7 @@ class _EditableExpenseRowState extends State<EditableExpenseRow> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.warning,
-          duration: Duration(seconds: 2),
+
           content: Text('يرجى إدخال اسم المصروف'),
         ),
       );
@@ -1133,7 +1133,7 @@ class _EditableExpenseRowState extends State<EditableExpenseRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.warning,
-            duration: Duration(seconds: 2),
+
             content: Text('يرجى إدخال مبلغ صحيح'),
           ),
         );
@@ -1149,7 +1149,7 @@ class _EditableExpenseRowState extends State<EditableExpenseRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.warning,
-            duration: Duration(seconds: 2),
+
             content: Text('يرجى إدخال سعر الوحدة والكمية'),
           ),
         );
@@ -1175,7 +1175,7 @@ class _EditableExpenseRowState extends State<EditableExpenseRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.success,
-            duration: Duration(seconds: 2),
+
             content: Text('تم تحديث المصروف بنجاح'),
           ),
         );
@@ -1185,7 +1185,7 @@ class _EditableExpenseRowState extends State<EditableExpenseRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل تحديث المصروف: ${e.toString()}',
@@ -1459,7 +1459,7 @@ class _EditableInstallmentRowState extends State<EditableInstallmentRow> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.warning,
-          duration: Duration(seconds: 2),
+
           content: Text('يرجى إدخال الاسم أو المبالغ'),
         ),
       );
@@ -1485,7 +1485,7 @@ class _EditableInstallmentRowState extends State<EditableInstallmentRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.success,
-            duration: Duration(seconds: 2),
+
             content: Text('تم تحديث الدفعة بنجاح'),
           ),
         );
@@ -1496,7 +1496,7 @@ class _EditableInstallmentRowState extends State<EditableInstallmentRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: Duration(seconds: 2),
+
             content: Text(ArabicNumberTransformer.transform(message)),
           ),
         );
@@ -1635,7 +1635,7 @@ class _AddIncomeRowState extends State<AddIncomeRow> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.warning,
-          duration: Duration(seconds: 2),
+
           content: Text('يرجى إدخال وصف الإيراد'),
         ),
       );
@@ -1647,7 +1647,7 @@ class _AddIncomeRowState extends State<AddIncomeRow> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.warning,
-          duration: Duration(seconds: 2),
+
           content: Text('يرجى إدخال مبلغ صحيح'),
         ),
       );
@@ -1674,7 +1674,7 @@ class _AddIncomeRowState extends State<AddIncomeRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.success,
-            duration: Duration(seconds: 2),
+
             content: Text('تم إضافة الإيراد بنجاح'),
           ),
         );
@@ -1685,7 +1685,7 @@ class _AddIncomeRowState extends State<AddIncomeRow> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل إضافة الإيراد: ${e.toString()}',

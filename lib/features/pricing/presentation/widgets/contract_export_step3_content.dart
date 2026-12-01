@@ -247,7 +247,7 @@ class ContractExportStep3Content extends StatelessWidget {
                           Expanded(
                             child: TextField(
                               inputFormatters: const [
-                                ArabicNumberInputFormatter(),
+                                ArabicNumberInputFormatter.decimal(),
                               ],
                               controller:
                                   paymentControllers[index]['percentage'],
@@ -290,6 +290,7 @@ class ContractExportStep3Content extends StatelessWidget {
                                 ),
                                 isDense: true,
                               ),
+                              hintLocales: const [Locale('en')],
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
@@ -307,7 +308,7 @@ class ContractExportStep3Content extends StatelessWidget {
                           Expanded(
                             child: TextField(
                               inputFormatters: const [
-                                ArabicNumberInputFormatter(),
+                                ArabicNumberInputFormatter.decimal(),
                               ],
                               controller: paymentControllers[index]['amount'],
                               onChanged: (value) => onAmountChanged(
@@ -350,6 +351,7 @@ class ContractExportStep3Content extends StatelessWidget {
                                 ),
                                 isDense: true,
                               ),
+                              hintLocales: const [Locale('en')],
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                     decimal: true,

@@ -206,6 +206,153 @@ void main() {
     }
   }
 
+  testWidgets('pricing summary reads at enlarged text on a narrow phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+            child: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: PricingSummarySidebar(
+                  grandTotal: 12345.67,
+                  originalTotalAmount: 12345.67,
+                  deductionAmount: 1200,
+                  totalAmountAfterDeduction: 11145.67,
+                  totalCost: 1234,
+                  totalProfit: 11111.67,
+                  totalElements: 4,
+                  isAdminOrManager: true,
+                  isDraft: false,
+                  isUnderPricing: true,
+                  isPendingSignature: true,
+                  isProfitPending: true,
+                  onBulkProfitMarginUpdate: (_) {},
+                  onDeductionAmountChanged: (_) {},
+                  onDeductionAmountApplied: (_) {},
+                  onExportContractPdf: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.widget<Text>(find.text('التقدير الإجمالي')).style!.fontSize,
+      greaterThanOrEqualTo(12),
+    );
+    expect(
+      tester.widget<Text>(find.text('قيمة الخصم')).style!.fontSize,
+      greaterThanOrEqualTo(12),
+    );
+  });
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets(
+      'moving from description to cost switches the keyboard on ${platform.name}',
+      (tester) async {
+        PricingItem? edited;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(platform: platform),
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(
+                body: SizedBox(
+                  width: 320,
+                  child: PricingTableRow(
+                    item: PricingItem(
+                      id: 'row',
+                      description: 'عنصر',
+                      total: 20,
+                    ),
+                    onChanged: (item) => edited = item,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final fields = find.byType(TextField);
+        await tester.enterText(fields.first, 'وصف العنصر');
+        final input = tester.testTextInput;
+        Map<String, dynamic> inputType() =>
+            input.setClientArgs!['inputType'] as Map<String, dynamic>;
+        expect(inputType()['name'], 'TextInputType.multiline');
+
+        final logStart = input.log.length;
+        await tester.tap(fields.last, kind: PointerDeviceKind.touch);
+        await tester.pumpAndSettle();
+        expect(
+          input.log.skip(logStart).map((call) => call.method),
+          containsAllInOrder([
+            'TextInput.hide',
+            'TextInput.setClient',
+            'TextInput.show',
+          ]),
+        );
+        expect(inputType()['name'], 'TextInputType.number');
+        expect(inputType()['decimal'], isTrue);
+
+        await tester.enterText(fields.last, '٢٣٫٥');
+        expect(edited?.total, 23.5);
+        expect(edited?.description, 'وصف العنصر');
+      },
+    );
+  }
+
+  testWidgets('pricing cost and quantity request decimal input in RTL', (
+    tester,
+  ) async {
+    PricingItem? edited;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: PricingTableRow(
+              item: PricingItem(
+                id: 'unit',
+                description: 'عنصر',
+                unitPrice: 1,
+                quantity: 2,
+                total: 2,
+                costType: 'UNIT_BASED',
+              ),
+              onChanged: (item) => edited = item,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final amounts = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField &&
+          widget.keyboardType ==
+              const TextInputType.numberWithOptions(decimal: true),
+    );
+    expect(amounts, findsNWidgets(2));
+    for (final field in tester.widgetList<TextField>(amounts)) {
+      expect(field.hintLocales, const [Locale('en')]);
+      expect(field.textDirection, TextDirection.ltr);
+    }
+    await tester.enterText(amounts.first, '٣٫۵');
+    expect(edited?.quantity, 3.5);
+    expect(edited?.total, 3.5);
+  });
+
   testWidgets('deduction checkbox has a white check on blue in light mode', (
     tester,
   ) async {

@@ -273,7 +273,7 @@ class _RecentlyDeletedPageState extends State<RecentlyDeletedPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.success,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               'تمت الاستعادة بنجاح',
               textDirection: TextDirection.rtl,

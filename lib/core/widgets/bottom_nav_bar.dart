@@ -6,6 +6,7 @@ import '../constants/app_colors.dart';
 import '../routing/app_router.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import 'logout_confirmation_dialog.dart';
+import 'admin_more_menu.dart';
 import 'package:rawnaq/core/utils/arabic_number_transformer.dart';
 
 enum DashboardSection { home, ongoingProjects }
@@ -128,6 +129,8 @@ class AppBottomNavBar extends StatelessWidget {
 
         final isSiteEngineer = isAuthenticated && authState.user.isSiteEngineer;
 
+        final isAdmin = isAuthenticated && authState.user.isAdmin;
+
         final isDesigner = isAuthenticated && authState.user.isDesigner;
 
         final isAdminOrManager =
@@ -155,7 +158,16 @@ class AppBottomNavBar extends StatelessWidget {
               height: 64,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: useSiteOnlyMenu
+                children: isAdmin
+                    ? [
+                        for (final item in _buildAdminManagerMenu(
+                          context,
+                          isSiteEngineer,
+                          adminMore: true,
+                        ))
+                          Expanded(child: item),
+                      ]
+                    : useSiteOnlyMenu
                     ? _buildSiteOnlyMenu(context)
                     : useDesignerMenu
                     ? _buildDesignerMenu(context)
@@ -343,8 +355,15 @@ class AppBottomNavBar extends StatelessWidget {
 
   List<Widget> _buildAdminManagerMenu(
     BuildContext context,
-    bool isSiteEngineer,
-  ) {
+    bool isSiteEngineer, {
+    bool adminMore = false,
+  }) {
+    final path = Uri.parse(currentPath).path;
+    final moreSelected =
+        adminMore &&
+        AdminMoreMenu.destinations(
+          isSiteEngineer,
+        ).any((option) => AdminMoreMenu.matches(path, option.route));
     return [
       _buildNavItem(
         context: context,
@@ -352,6 +371,7 @@ class AppBottomNavBar extends StatelessWidget {
         activeIcon: Icons.dashboard,
         label: 'لوحة القيادة',
         path: AppRoutes.dashboard,
+        selected: adminMore ? path == AppRoutes.dashboard : null,
         index: 0,
         isSiteEngineer: false,
         isDesigner: false,
@@ -363,12 +383,13 @@ class AppBottomNavBar extends StatelessWidget {
         activeIcon: Icons.folder,
         label: 'المشاريع',
         path: AppRoutes.projects,
+        selected: adminMore ? path == AppRoutes.projects : null,
         index: 1,
         isSiteEngineer: false,
         isDesigner: false,
       ),
 
-      if (isSiteEngineer)
+      if (isSiteEngineer && !adminMore)
         _buildNavItem(
           context: context,
           icon: Icons.edit_note_outlined,
@@ -386,6 +407,7 @@ class AppBottomNavBar extends StatelessWidget {
         activeIcon: Icons.check_circle,
         label: 'مهامي',
         path: AppRoutes.tasks,
+        selected: adminMore ? path == AppRoutes.tasks : null,
         index: isSiteEngineer ? 3 : 2,
         isSiteEngineer: false,
         isDesigner: false,
@@ -397,27 +419,58 @@ class AppBottomNavBar extends StatelessWidget {
         activeIcon: Icons.bar_chart,
         label: 'جدول المهام',
         path: AppRoutes.gantt,
+        selected: adminMore ? path == AppRoutes.gantt : null,
         index: isSiteEngineer ? 4 : 3,
         isSiteEngineer: false,
         isDesigner: false,
       ),
 
-      _buildNavItem(
-        context: context,
-        icon: Icons.settings_outlined,
-        activeIcon: Icons.settings,
-        label: 'الإعدادات',
-        path: AppRoutes.settings,
-        index: isSiteEngineer ? 5 : 4,
-        isSiteEngineer: false,
-        isDesigner: false,
-      ),
+      if (adminMore)
+        _BottomNavItem(
+          icon: Icons.more_horiz,
+          activeIcon: Icons.more_horiz,
+          label: 'المزيد',
+          isSelected: moreSelected,
+          onTap: () => _showAdminMoreMenu(context, path, isSiteEngineer),
+        )
+      else
+        _buildNavItem(
+          context: context,
+          icon: Icons.settings_outlined,
+          activeIcon: Icons.settings,
+          label: 'الإعدادات',
+          path: AppRoutes.settings,
+          index: isSiteEngineer ? 5 : 4,
+          isSiteEngineer: false,
+          isDesigner: false,
+        ),
     ];
   }
 
   // ---------------------------------------------------------------------------
   // Dashboard section handling
   // ---------------------------------------------------------------------------
+
+  Future<void> _showAdminMoreMenu(
+    BuildContext context,
+    String path,
+    bool hasSitePricing,
+  ) async {
+    final route = await showModalBottomSheet<String>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+      ),
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) =>
+          AdminMoreMenu(currentPath: path, hasSitePricing: hasSitePricing),
+    );
+    if (!context.mounted || route == null || route == path) return;
+    context.go(route);
+  }
 
   void _changeDashboardSection(BuildContext context, DashboardSection section) {
     onDashboardSectionChanged?.call(section);
@@ -441,6 +494,7 @@ class AppBottomNavBar extends StatelessWidget {
     required bool isSiteEngineer,
     bool isDesigner = false,
     VoidCallback? onTap,
+    bool? selected,
   }) {
     final authState = context.read<AuthBloc>().state;
 
@@ -457,48 +511,13 @@ class AppBottomNavBar extends StatelessWidget {
       hasSitePricing: hasSitePricing,
     );
 
-    final isSelected = selectedIndex == index;
-
-    return InkWell(
-      onTap: () {
-        if (isSelected) {
-          return;
-        }
-
-        if (onTap != null) {
-          onTap();
-        } else {
-          context.go(path);
-        }
-      },
-      child: SizedBox(
-        width: 80,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isSelected ? activeIcon : icon,
-              color: isSelected
-                  ? AppColors.of(context).primary
-                  : AppColors.of(context).textMuted,
-              size: 24,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              ArabicNumberTransformer.transform(label),
-              style: TextStyle(
-                color: isSelected
-                    ? AppColors.of(context).primary
-                    : AppColors.of(context).textMuted,
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
+    final isSelected = selected ?? selectedIndex == index;
+    return _BottomNavItem(
+      icon: icon,
+      activeIcon: activeIcon,
+      label: label,
+      isSelected: isSelected,
+      onTap: isSelected ? null : onTap ?? () => context.go(path),
     );
   }
 
@@ -525,6 +544,61 @@ class AppBottomNavBar extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomNavItem extends StatelessWidget {
+  const _BottomNavItem({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: isSelected,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          width: 80,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isSelected ? activeIcon : icon,
+                color: isSelected
+                    ? AppColors.of(context).primary
+                    : AppColors.of(context).textMuted,
+                size: 24,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                ArabicNumberTransformer.transform(label),
+                style: TextStyle(
+                  color: isSelected
+                      ? AppColors.of(context).primary
+                      : AppColors.of(context).textMuted,
+                  fontSize: 10,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
       ),
     );

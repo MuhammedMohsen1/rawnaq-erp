@@ -324,14 +324,13 @@ class _GanttChartPageState extends State<GanttChartPage>
                       'تم إضافة المهمة: ${task.name}\nتم تعديل الوقت تلقائياً لتجنب التعارض',
                     ),
                   ),
-                  duration: const Duration(seconds: 2),
                 ),
               );
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 AppToast.build(
                   tone: ToastTone.success,
-                  duration: const Duration(seconds: 2),
+
                   content: Text(
                     ArabicNumberTransformer.transform(
                       'تم إضافة المهمة: ${task.name}',
@@ -388,7 +387,6 @@ class _GanttChartPageState extends State<GanttChartPage>
               '$action: ${task.name}\nتم تعديل الوقت تلقائياً لتجنب التعارض',
             ),
           ),
-          duration: const Duration(seconds: 2),
         ),
       );
     } else {
@@ -396,7 +394,7 @@ class _GanttChartPageState extends State<GanttChartPage>
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: const Duration(seconds: 2),
+
           content: Text(
             ArabicNumberTransformer.transform('$action: ${task.name}'),
           ),
@@ -424,7 +422,7 @@ class _GanttChartPageState extends State<GanttChartPage>
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: const Duration(seconds: 2),
+
           content: Text(
             ArabicNumberTransformer.transform(
               'تم تعديل مدة المهمة: ${task.name}',
@@ -454,7 +452,6 @@ class _GanttChartPageState extends State<GanttChartPage>
               'تم تعديل مدة المهمة: ${task.name}\nتم تعديل الوقت تلقائياً لتجنب التعارض',
             ),
           ),
-          duration: const Duration(seconds: 2),
         ),
       );
     } else {
@@ -462,7 +459,7 @@ class _GanttChartPageState extends State<GanttChartPage>
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: const Duration(seconds: 2),
+
           content: Text(
             ArabicNumberTransformer.transform(
               'تم تعديل مدة المهمة: ${task.name}',
@@ -506,9 +503,6 @@ class _GanttChartPageState extends State<GanttChartPage>
                       : 'تم تحديث المهمة: ${updatedTask.name}',
                 ),
               ),
-              duration: savedTask.wasAdjusted
-                  ? const Duration(seconds: 4)
-                  : const Duration(seconds: 3),
             ),
           );
         },
@@ -519,7 +513,7 @@ class _GanttChartPageState extends State<GanttChartPage>
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.success,
-              duration: const Duration(seconds: 2),
+
               content: Text(
                 ArabicNumberTransformer.transform(
                   'تم حذف المهمة: ${task.name}',

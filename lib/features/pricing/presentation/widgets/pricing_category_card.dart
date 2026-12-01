@@ -110,7 +110,7 @@ class _PricingCategoryCardState extends State<PricingCategoryCard> {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.success,
-              duration: const Duration(seconds: 2),
+
               content: Text('تم إضافة البند الفرعية بنجاح'),
             ),
           );
@@ -120,7 +120,7 @@ class _PricingCategoryCardState extends State<PricingCategoryCard> {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.error,
-              duration: const Duration(seconds: 2),
+
               content: Text(
                 ArabicNumberTransformer.transform(
                   'فشل إضافة البند الفرعية: ${e.toString()}',
@@ -178,33 +178,51 @@ class _PricingCategoryCardState extends State<PricingCategoryCard> {
                 const SizedBox(height: 16),
                 if (costTypeController.text == 'UNIT_BASED') ...[
                   TextField(
-                    inputFormatters: const [ArabicNumberInputFormatter()],
+                    inputFormatters: const [
+                      ArabicNumberInputFormatter.decimal(),
+                    ],
                     controller: unitCostController,
                     decoration: const InputDecoration(
                       labelText: 'تكلفة الوحدة',
                       hintText: '0.0',
                     ),
-                    keyboardType: TextInputType.number,
+                    hintLocales: const [Locale('en')],
+                    textDirection: TextDirection.ltr,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   TextField(
-                    inputFormatters: const [ArabicNumberInputFormatter()],
+                    inputFormatters: const [
+                      ArabicNumberInputFormatter.decimal(),
+                    ],
                     controller: quantityController,
                     decoration: const InputDecoration(
                       labelText: 'الكمية',
                       hintText: '0.0',
                     ),
-                    keyboardType: TextInputType.number,
+                    hintLocales: const [Locale('en')],
+                    textDirection: TextDirection.ltr,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                   ),
                 ] else ...[
                   TextField(
-                    inputFormatters: const [ArabicNumberInputFormatter()],
+                    inputFormatters: const [
+                      ArabicNumberInputFormatter.decimal(),
+                    ],
                     controller: totalCostController,
                     decoration: const InputDecoration(
                       labelText: 'التكلفة الإجمالية',
                       hintText: '0.0',
                     ),
-                    keyboardType: TextInputType.number,
+                    hintLocales: const [Locale('en')],
+                    textDirection: TextDirection.ltr,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                   ),
                 ],
               ],
@@ -258,7 +276,7 @@ class _PricingCategoryCardState extends State<PricingCategoryCard> {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.success,
-              duration: const Duration(seconds: 2),
+
               content: Text('تم إضافة العنصر بنجاح'),
             ),
           );
@@ -268,7 +286,7 @@ class _PricingCategoryCardState extends State<PricingCategoryCard> {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.error,
-              duration: const Duration(seconds: 2),
+
               content: Text(
                 ArabicNumberTransformer.transform(
                   'فشل إضافة العنصر: ${e.toString()}',

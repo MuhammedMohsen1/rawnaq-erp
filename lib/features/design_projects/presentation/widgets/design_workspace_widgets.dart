@@ -329,7 +329,7 @@ class _DesignTimelinePanelState extends State<DesignTimelinePanel> {
     ScaffoldMessenger.of(context).showSnackBar(
       AppToast.build(
         tone: ToastTone.warning,
-        duration: const Duration(seconds: 2),
+
         content: Text('حجم الملف يجب ألا يتجاوز 1GB'),
       ),
     );

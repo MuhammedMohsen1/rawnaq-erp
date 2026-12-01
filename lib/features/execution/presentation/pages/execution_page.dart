@@ -53,7 +53,6 @@ class _ExecutionPageContent extends StatelessWidget {
             AppToast.build(
               tone: ToastTone.error,
               content: Text(ArabicNumberTransformer.transform(state.message)),
-              duration: Duration(seconds: 2),
             ),
           );
         }
@@ -267,7 +266,7 @@ class _ExecutionLayout extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: Duration(seconds: 2),
+
           content: Text('تم تعليم المشروع كمكتمل'),
         ),
       );
@@ -276,7 +275,7 @@ class _ExecutionLayout extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: Duration(seconds: 2),
+
           content: Text(
             ArabicNumberTransformer.transform(
               'فشل إكمال المشروع: ${e.toString()}',
@@ -354,7 +353,7 @@ class _ExecutionLayout extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: Duration(seconds: 2),
+
           content: Text('تم تحديث جدول دفعات التنفيذ'),
         ),
       );
@@ -363,7 +362,7 @@ class _ExecutionLayout extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: Duration(seconds: 2),
+
           content: Text(
             ArabicNumberTransformer.transform(
               'فشل تحديث جدول الدفعات: ${e.toString()}',
@@ -453,7 +452,7 @@ class _ExecutionLayout extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: Duration(seconds: 2),
+
           content: Text('تمت إعادة المشروع إلى قيد التنفيذ'),
         ),
       );
@@ -462,7 +461,7 @@ class _ExecutionLayout extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: Duration(seconds: 2),
+
           content: Text(
             ArabicNumberTransformer.transform(
               'فشل إعادة المشروع: ${e.toString()}',
@@ -497,7 +496,7 @@ class _ExecutionLayout extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.success,
-              duration: Duration(seconds: 2),
+
               content: Text('تم إلغاء تحصيل بند جدول الدفعات'),
             ),
           );
@@ -511,7 +510,7 @@ class _ExecutionLayout extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.success,
-              duration: Duration(seconds: 2),
+
               content: Text('تم تحصيل بند جدول الدفعات'),
             ),
           );
@@ -522,7 +521,7 @@ class _ExecutionLayout extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل تحديث حالة التحصيل: ${e.toString()}',
@@ -549,7 +548,7 @@ class _ExecutionLayout extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.warning,
-          duration: Duration(seconds: 2),
+
           content: Text('لا توجد بنود متاحة في جدول الدفعات'),
         ),
       );
@@ -577,7 +576,7 @@ class _ExecutionLayout extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.success,
-              duration: Duration(seconds: 2),
+
               content: Text('تم إرسال طلب بند جدول الدفعات للموافقة'),
             ),
           );
@@ -587,7 +586,7 @@ class _ExecutionLayout extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.error,
-              duration: Duration(seconds: 2),
+
               content: Text(
                 ArabicNumberTransformer.transform(
                   'فشل إرسال الطلب: ${e.toString()}',
@@ -644,7 +643,7 @@ class _ExecutionLayout extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.success,
-            duration: Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 isAdmin
@@ -660,7 +659,7 @@ class _ExecutionLayout extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل إرسال الطلب: ${e.toString()}',
@@ -685,7 +684,7 @@ class _ExecutionLayout extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.success,
-            duration: Duration(seconds: 2),
+
             content: Text('تم قبول طلب بند جدول الدفعات'),
           ),
         );
@@ -695,7 +694,7 @@ class _ExecutionLayout extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل قبول الطلب: ${e.toString()}',
@@ -722,7 +721,7 @@ class _ExecutionLayout extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.success,
-            duration: Duration(seconds: 2),
+
             content: Text('تم رفض طلب بند جدول الدفعات'),
           ),
         );
@@ -732,7 +731,7 @@ class _ExecutionLayout extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل رفض الطلب: ${e.toString()}',

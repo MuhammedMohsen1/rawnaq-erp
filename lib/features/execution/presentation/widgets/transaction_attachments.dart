@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/network/workspace_files.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -128,6 +129,7 @@ class TransactionAttachments extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                         child: Image.network(
                           url,
+                          headers: WorkspaceFiles.headers(url),
                           fit: BoxFit.contain,
                           loadingBuilder: (context, child, loadingProgress) {
                             if (loadingProgress == null) return child;

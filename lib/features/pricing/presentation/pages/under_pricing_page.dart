@@ -293,7 +293,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
                   content: Text(
                     ArabicNumberTransformer.transform(state.message),
                   ),
-                  duration: const Duration(seconds: 2),
                 ),
               );
             }
@@ -528,7 +527,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
                       AppToast.build(
                         tone: ToastTone.success,
                         content: Text('تم تحديث الخصم بنجاح'),
-                        duration: Duration(seconds: 2),
                       ),
                     );
                   }
@@ -552,7 +550,7 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   AppToast.build(
                     tone: ToastTone.success,
-                    duration: const Duration(seconds: 2),
+
                     content: Text('تم حفظ المسودة'),
                   ),
                 );
@@ -606,7 +604,7 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: const Duration(seconds: 2),
+
           content: Text('تمت أرشفة المشروع'),
         ),
       );
@@ -626,7 +624,7 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.success,
-              duration: const Duration(seconds: 2),
+
               content: Text('تم إضافة البند بنجاح'),
             ),
           );
@@ -636,7 +634,7 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.error,
-              duration: const Duration(seconds: 2),
+
               content: Text(
                 ArabicNumberTransformer.transform(
                   'فشل إضافة البند: ${e.toString()}',
@@ -664,7 +662,7 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.success,
-              duration: const Duration(seconds: 2),
+
               content: Text('تم إضافة البند الفرعية بنجاح'),
             ),
           );
@@ -679,7 +677,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
                   'فشل إضافة البند الفرعية: ${e.toString()}',
                 ),
               ),
-              duration: const Duration(seconds: 2),
             ),
           );
         }
@@ -699,7 +696,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
             AppToast.build(
               tone: ToastTone.success,
               content: Text('تم إرجاع التسعير بنجاح. يمكنك الآن التعديل'),
-              duration: Duration(seconds: 3),
             ),
           );
         }
@@ -719,7 +715,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
           AppToast.build(
             tone: ToastTone.success,
             content: Text('تم حساب الربح بنجاح'),
-            duration: Duration(seconds: 3),
           ),
         );
       }
@@ -746,7 +741,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
               content: Text(
                 'تم تأكيد التسعير وإنشاء العقد بنجاح. تم نقل المشروع إلى مرحلة التنفيذ.',
               ),
-              duration: Duration(seconds: 4),
             ),
           );
         }
@@ -812,7 +806,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
             content: Text(
               'تم تأكيد العقد بنجاح. تم نقل المشروع إلى مرحلة التنفيذ.',
             ),
-            duration: Duration(seconds: 4),
           ),
         );
       }
@@ -913,7 +906,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
               content: Text(
                 'تم إرجاع العقد بنجاح. تم نقل المشروع إلى مرحلة التسعير.',
               ),
-              duration: Duration(seconds: 3),
             ),
           );
         }
@@ -941,7 +933,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
                 'فشل حفظ الملاحظات: ${e.toString()}',
               ),
             ),
-            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -955,7 +946,7 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.success,
-            duration: const Duration(seconds: 2),
+
             content: Text('تم إرسال التسعير للتوقيع'),
           ),
         );
@@ -965,7 +956,7 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text(
               ArabicNumberTransformer.transform(
                 'فشل إرسال التسعير للتوقيع: ${e.toString()}',
@@ -1109,7 +1100,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
             AppToast.build(
               tone: ToastTone.info,
               content: Text('تم إلغاء حفظ الملف'),
-              duration: Duration(seconds: 2),
             ),
           );
         }
@@ -1134,7 +1124,7 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
               'تم حفظ PDF بنجاح: ${savedFile.path}',
             ),
           ),
-          duration: const Duration(seconds: 2),
+
           action: Platform.isWindows || Platform.isMacOS || Platform.isLinux
               ? SnackBarAction(
                   label: 'فتح',
@@ -1200,7 +1190,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
             AppToast.build(
               tone: ToastTone.info,
               content: Text('تم إلغاء حفظ الملف'),
-              duration: Duration(seconds: 2),
             ),
           );
         }
@@ -1225,7 +1214,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
               'تم حفظ الصورة بنجاح: ${savedFile.path}',
             ),
           ),
-          duration: const Duration(seconds: 2),
         ),
       );
     }
@@ -1244,7 +1232,7 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.info,
-            duration: const Duration(seconds: 2),
+
             content: Text('لم يتم العثور على صور'),
           ),
         );
@@ -1265,7 +1253,7 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.info,
-              duration: const Duration(seconds: 2),
+
               content: Text('تم إلغاء حفظ الملفات'),
             ),
           );
@@ -1312,7 +1300,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
               'تم حفظ ${savedFiles.length} صورة بنجاح',
             ),
           ),
-          duration: const Duration(seconds: 2),
         ),
       );
     }
@@ -1332,7 +1319,6 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
       AppToast.build(
         tone: ToastTone.error,
         content: Text(ArabicNumberTransformer.transform(errorMessage)),
-        duration: const Duration(seconds: 2),
       ),
     );
   }

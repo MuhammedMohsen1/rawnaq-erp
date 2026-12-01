@@ -452,7 +452,6 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
         AppToast.build(
           tone: ToastTone.success,
           content: Text('تم نقل المشروع إلى مرحلة التنفيذ بنجاح.'),
-          duration: Duration(seconds: 3),
         ),
       );
     } catch (e) {
@@ -466,7 +465,6 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
               'فشل نقل المشروع إلى التنفيذ: $e',
             ),
           ),
-          duration: const Duration(seconds: 2),
         ),
       );
     }

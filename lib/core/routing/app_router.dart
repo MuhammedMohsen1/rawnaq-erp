@@ -31,6 +31,8 @@ import '../di/injection_container.dart';
 import 'custom_page_transitions.dart';
 import 'package:rawnaq/core/utils/arabic_number_transformer.dart';
 
+import '../../features/tenants/presentation/pages/tenant_control_page.dart';
+
 class AppRoutes {
   static const String login = '/login';
   static const String resetPassword = '/reset-password';
@@ -70,6 +72,8 @@ class AppRoutes {
 
   // Admin
   static const String adminUsers = '/admin/users';
+  static const String subscriptions = '/admin/subscriptions';
+  static const String tenantRequests = '/admin/tenant-requests';
   static const String recentlyDeleted = '/admin/recently-deleted';
   static const String recentlyDeletedLegacy = '/recently-deleted';
 
@@ -488,6 +492,21 @@ class AppRouter {
             pageBuilder: (context, state) => FadePageTransition(
               key: state.pageKey,
               child: const AdminUsersPage(),
+            ),
+          ),
+
+          GoRoute(
+            path: AppRoutes.subscriptions,
+            pageBuilder: (context, state) => FadePageTransition(
+              key: state.pageKey,
+              child: const TenantControlPage(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.tenantRequests,
+            pageBuilder: (context, state) => FadePageTransition(
+              key: state.pageKey,
+              child: const TenantControlPage(requestsOnly: true),
             ),
           ),
 

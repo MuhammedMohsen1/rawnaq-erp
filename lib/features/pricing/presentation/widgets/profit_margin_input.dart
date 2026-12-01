@@ -34,9 +34,11 @@ class ProfitMarginInput extends StatelessWidget {
         minLines: fillHeight ? null : 1,
         maxLines: fillHeight ? null : 1,
         textAlignVertical: TextAlignVertical.center,
+        hintLocales: const [Locale('en')],
+        textDirection: TextDirection.ltr,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [
-          const ArabicNumberInputFormatter(),
+          const ArabicNumberInputFormatter.decimal(),
           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
         ],
         style: AppTextStyles.of(context).bodyMedium.copyWith(
@@ -106,11 +108,13 @@ class ProfitMarginInput extends StatelessWidget {
               minLines: fillHeight ? null : 1,
               maxLines: fillHeight ? null : 1,
               textAlignVertical: TextAlignVertical.center,
+              hintLocales: const [Locale('en')],
+              textDirection: TextDirection.ltr,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
               inputFormatters: [
-                const ArabicNumberInputFormatter(),
+                const ArabicNumberInputFormatter.decimal(),
                 FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
               ],
               style: AppTextStyles.of(context).bodyLarge.copyWith(

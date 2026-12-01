@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/network/workspace_files.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -460,6 +461,7 @@ class ProjectAttachmentsImagePreviewDialog extends StatelessWidget {
                     child: Center(
                       child: CachedNetworkImage(
                         imageUrl: attachment.url,
+                        httpHeaders: WorkspaceFiles.headers(attachment.url),
                         fit: BoxFit.contain,
                         placeholder: (context, url) =>
                             const Center(child: CircularProgressIndicator()),

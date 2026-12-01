@@ -813,7 +813,7 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text('يرجى اختيار نوع المشروع'),
           ),
         );
@@ -842,7 +842,7 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           AppToast.build(
             tone: ToastTone.error,
-            duration: const Duration(seconds: 2),
+
             content: Text('خطأ في تحديد القسم'),
           ),
         );
@@ -864,7 +864,7 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.error,
-              duration: const Duration(seconds: 2),
+
               content: Text('إجمالي الدفعات يجب أن يساوي قيمة المشروع'),
             ),
           );

@@ -369,7 +369,6 @@ class _TransactionsTableState extends State<TransactionsTable> {
                           ).format(transaction.date),
                         ),
                       ),
-                      duration: const Duration(seconds: 2),
                     ),
                   );
                 },

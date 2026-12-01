@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/network/workspace_files.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
@@ -40,6 +41,7 @@ class ImageGalleryWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: Image.network(
                   imageUrls[selectedIndex],
+                  headers: WorkspaceFiles.headers(imageUrls[selectedIndex]),
                   width: double.infinity,
                   height: double.infinity,
                   fit: BoxFit.cover,
@@ -127,6 +129,7 @@ class ImageGalleryWidget extends StatelessWidget {
             children: [
               Image.network(
                 imageUrls[index],
+                headers: WorkspaceFiles.headers(imageUrls[index]),
                 width: double.infinity,
                 height: double.infinity,
                 fit: BoxFit.cover,

@@ -131,11 +131,23 @@ class DioHelper {
 class _AuthInterceptor extends Interceptor {
   static bool _isRefreshing = false;
 
+  bool _isApiOrigin(RequestOptions options) {
+    final request = options.uri;
+    final api = Uri.parse(NetworkConfig.baseUrl);
+    return request.scheme == api.scheme &&
+        request.host == api.host &&
+        request.port == api.port;
+  }
+
   @override
   void onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    if (!_isApiOrigin(options) || options.extra['skipAuth'] == true) {
+      handler.next(options);
+      return;
+    }
     final storageService = getIt<StorageService>();
     final token = await storageService.getToken();
 
@@ -148,7 +160,9 @@ class _AuthInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.response?.statusCode == 401) {
+    if (err.response?.statusCode == 401 &&
+        _isApiOrigin(err.requestOptions) &&
+        err.requestOptions.extra['skipAuth'] != true) {
       // Check if the error is from a login or refresh request
       final isLoginRequest = err.requestOptions.path.contains('/login');
       final isRefreshRequest = err.requestOptions.path.contains(
@@ -240,7 +254,7 @@ class _LoggingInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (kDebugMode) {
       print('🌐 [REQUEST] ${options.method} ${options.uri}');
-      if (options.data != null) {
+      if (options.data != null && options.extra['privatePayload'] != true) {
         print('📦 [REQUEST DATA] ${options.data}');
       }
       if (options.queryParameters.isNotEmpty) {
@@ -268,7 +282,9 @@ class _LoggingInterceptor extends Interceptor {
       print('   Method: ${err.requestOptions.method}');
       if (err.response != null) {
         print('   Status Code: ${err.response?.statusCode}');
-        print('   Response Data: ${err.response?.data}');
+        if (err.requestOptions.extra['privatePayload'] != true) {
+          print('   Response Data: ${err.response?.data}');
+        }
       } else {
         print('   Message: ${err.message}');
         print('   Error: ${err.error}');

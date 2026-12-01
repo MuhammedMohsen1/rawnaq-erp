@@ -148,6 +148,8 @@ class MainLayout extends StatelessWidget {
     if (currentPath == AppRoutes.notifications) return 'الإشعارات';
     if (currentPath == AppRoutes.reminders) return 'التذكيرات';
     if (currentPath == AppRoutes.adminUsers) return 'إدارة المستخدمين';
+    if (currentPath == AppRoutes.subscriptions) return 'إدارة الشركات والاشتراكات';
+    if (currentPath == AppRoutes.tenantRequests) return 'طلبات إنشاء الحساب';
     if (currentPath == AppRoutes.recentlyDeleted) return 'المحذوفات';
     if (currentPath == AppRoutes.financial) return 'المالية';
     if (currentPath.startsWith('/financial/projects/')) {

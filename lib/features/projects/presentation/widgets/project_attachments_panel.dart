@@ -56,7 +56,7 @@ class _ProjectAttachmentsPanelContent extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             AppToast.build(
               tone: ToastTone.error,
-              duration: const Duration(seconds: 2),
+
               content: Text(ArabicNumberTransformer.transform(state.message)),
             ),
           );
@@ -143,7 +143,7 @@ class _ProjectAttachmentsPanelContent extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: const Duration(seconds: 2),
+
           content: Text('تعذر قراءة الملفات المحددة'),
         ),
       );
@@ -162,7 +162,7 @@ class _ProjectAttachmentsPanelContent extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: const Duration(seconds: 2),
+
           content: Text('تم رفع المرفقات بنجاح'),
         ),
       );
@@ -206,11 +206,7 @@ class _ProjectAttachmentsPanelContent extends StatelessWidget {
     if (context.read<ProjectAttachmentsCubit>().state
         is ProjectAttachmentsLoaded) {
       ScaffoldMessenger.of(context).showSnackBar(
-        AppToast.build(
-          tone: ToastTone.success,
-          duration: const Duration(seconds: 2),
-          content: Text('تم حذف المرفق'),
-        ),
+        AppToast.build(tone: ToastTone.success, content: Text('تم حذف المرفق')),
       );
     }
   }

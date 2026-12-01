@@ -143,6 +143,7 @@ void main() {
           greaterThan(4.5),
         );
         expect(bar.behavior, SnackBarBehavior.floating);
+        expect(bar.duration, const Duration(milliseconds: 300));
         expect(find.text(message), findsOneWidget);
 
         messenger.currentState!.removeCurrentSnackBar();

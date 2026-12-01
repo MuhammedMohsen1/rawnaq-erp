@@ -64,7 +64,7 @@ class _MyTasksPageState extends State<MyTasksPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.success,
-          duration: const Duration(seconds: 2),
+
           content: Text(
             ArabicNumberTransformer.transform(
               'تم تحديث حالة المهمة: ${task.name}',
@@ -77,7 +77,7 @@ class _MyTasksPageState extends State<MyTasksPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         AppToast.build(
           tone: ToastTone.error,
-          duration: const Duration(seconds: 2),
+
           content: Text('تعذر تحديث حالة المهمة'),
         ),
       );
