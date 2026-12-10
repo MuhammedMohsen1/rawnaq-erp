@@ -197,6 +197,7 @@ class ProjectsRepositoryImpl implements ProjectsRepository {
     required String type, // 'DESIGN' or 'EXECUTION'
     required String primaryDepartmentId,
     String? clientName,
+    String? clientNickname,
     String? clientPhone,
     List<ProjectPhoneContact> clientContacts = const [],
     String? clientEmail,
@@ -236,6 +237,9 @@ class ProjectsRepositoryImpl implements ProjectsRepository {
       }
       if (clientName != null && clientName.isNotEmpty) {
         projectData['clientName'] = clientName;
+      }
+      if (clientNickname != null && clientNickname.isNotEmpty) {
+        projectData['clientNickname'] = clientNickname;
       }
       if (clientPhone != null && clientPhone.isNotEmpty) {
         projectData['clientPhone'] = clientPhone;
@@ -277,26 +281,25 @@ class ProjectsRepositoryImpl implements ProjectsRepository {
       // Convert entity to API format
       final projectData = <String, dynamic>{
         'name': project.name,
-        'startDate': project.startDate.toIso8601String(),
-        'endDate': project.endDate.toIso8601String(),
+        if (project.status.canEditProjectDates && project.hasStartDate)
+          'startDate': project.startDate.toIso8601String(),
+        if (project.status.canEditProjectDates && project.hasEndDate)
+          'endDate': project.endDate.toIso8601String(),
       };
-
-      if (project.description != null && project.description!.isNotEmpty) {
-        projectData['description'] = project.description;
-      }
 
       // Always include clientName and clientPhone (send null if empty to clear them)
       projectData['clientName'] = project.clientName?.isNotEmpty == true
           ? project.clientName
           : null;
+      projectData['clientNickname'] = project.clientNickname?.isNotEmpty == true
+          ? project.clientNickname
+          : null;
       projectData['clientPhone'] = project.clientPhone?.isNotEmpty == true
           ? project.clientPhone
           : null;
-      if (project.clientContacts.isNotEmpty) {
-        projectData['clientContacts'] = project.clientContacts
-            .map((contact) => {'name': contact.name, 'phone': contact.phone})
-            .toList();
-      }
+      projectData['clientContacts'] = project.clientContacts
+          .map((contact) => {'name': contact.name, 'phone': contact.phone})
+          .toList();
       if (project.googleMapLink?.isNotEmpty == true) {
         projectData['googleMapLink'] = project.googleMapLink;
       }

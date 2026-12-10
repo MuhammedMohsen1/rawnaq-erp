@@ -32,6 +32,7 @@ class ProjectModel extends ProjectEntity {
     required super.progress,
     required super.startDate,
     required super.endDate,
+    super.hasStartDate,
     super.hasEndDate,
     super.totalCost,
     super.totalPrice,
@@ -44,6 +45,7 @@ class ProjectModel extends ProjectEntity {
     super.teamMembers,
     super.description,
     super.clientName,
+    super.clientNickname,
     super.clientPhone,
     super.clientContacts,
     super.googleMapLink,
@@ -62,6 +64,7 @@ class ProjectModel extends ProjectEntity {
     final frontendStatus = ProjectStatusExtension.fromApiString(backendStatus);
 
     // Handle nullable dates from backend
+    final hasStartDate = json['startDate'] != null;
     DateTime? startDate;
     if (json['startDate'] != null) {
       startDate = DateTime.parse(json['startDate'] as String);
@@ -121,6 +124,7 @@ class ProjectModel extends ProjectEntity {
       progress: (json['progress'] as int?) ?? 0,
       startDate: startDate,
       endDate: endDate,
+      hasStartDate: hasStartDate,
       hasEndDate: hasEndDate,
       totalCost: _toDouble(json['totalCost']),
       totalPrice: _toDouble(json['projectValue']) > 0
@@ -138,6 +142,7 @@ class ProjectModel extends ProjectEntity {
       teamMembers: null,
       description: json['description'] as String?,
       clientName: json['clientName'] as String?,
+      clientNickname: json['clientNickname'] as String?,
       clientPhone: json['clientPhone'] as String?,
       clientContacts: clientContacts,
       googleMapLink: json['googleMapLink'] as String?,
@@ -164,7 +169,7 @@ class ProjectModel extends ProjectEntity {
       'status': status.toApiString(),
       'type': type.apiValue,
       'progress': progress,
-      'startDate': startDate.toIso8601String(),
+      'startDate': hasStartDate ? startDate.toIso8601String() : null,
       'endDate': endDate.toIso8601String(),
       'hasEndDate': hasEndDate,
       'totalCost': totalCost,
@@ -182,6 +187,7 @@ class ProjectModel extends ProjectEntity {
           .toList(),
       'description': description,
       'clientName': clientName,
+      'clientNickname': clientNickname,
       'clientPhone': clientPhone,
       'clientContacts': clientContacts
           .map((e) => ProjectPhoneContactModel.fromEntity(e).toJson())
@@ -215,6 +221,7 @@ class ProjectModel extends ProjectEntity {
       progress: entity.progress,
       startDate: entity.startDate,
       endDate: entity.endDate,
+      hasStartDate: entity.hasStartDate,
       hasEndDate: entity.hasEndDate,
       totalCost: entity.totalCost,
       totalPrice: entity.totalPrice,
@@ -227,6 +234,7 @@ class ProjectModel extends ProjectEntity {
       teamMembers: entity.teamMembers,
       description: entity.description,
       clientName: entity.clientName,
+      clientNickname: entity.clientNickname,
       clientPhone: entity.clientPhone,
       clientContacts: entity.clientContacts,
       googleMapLink: entity.googleMapLink,
@@ -249,6 +257,7 @@ class ProjectModel extends ProjectEntity {
       progress: progress,
       startDate: startDate,
       endDate: endDate,
+      hasStartDate: hasStartDate,
       hasEndDate: hasEndDate,
       totalCost: totalCost,
       totalPrice: totalPrice,
@@ -261,6 +270,7 @@ class ProjectModel extends ProjectEntity {
       teamMembers: teamMembers,
       description: description,
       clientName: clientName,
+      clientNickname: clientNickname,
       clientPhone: clientPhone,
       clientContacts: clientContacts,
       googleMapLink: googleMapLink,

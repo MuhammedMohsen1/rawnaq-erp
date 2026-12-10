@@ -230,7 +230,8 @@ class _PagedProjectsGrid extends StatelessWidget {
         final isCompact =
             constraints.maxWidth < 680 || ResponsiveLayout.isMobile(context);
         final maxExtent = isCompact ? constraints.maxWidth : 390.0;
-        final cardHeight = isCompact ? 158.0 : 190.0;
+        final nicknameHeight = MediaQuery.textScalerOf(context).scale(18);
+        final cardHeight = (isCompact ? 158.0 : 190.0) + nicknameHeight;
 
         return PagingListener<int, ProjectEntity>(
           controller: pagingController,

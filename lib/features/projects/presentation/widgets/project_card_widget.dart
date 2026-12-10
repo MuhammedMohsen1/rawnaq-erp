@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../domain/entities/project_entity.dart';
+import '../../domain/enums/project_status.dart';
 import '../../domain/enums/project_type.dart';
 import 'status_badge_widget.dart';
 import 'progress_indicator_widget.dart';
@@ -28,6 +29,11 @@ class ProjectCardWidget extends StatelessWidget {
     final dateFormat = DateFormat('dd MMM yyyy', 'ar');
     final clientName = project.clientName?.trim();
     final hasClientName = clientName != null && clientName.isNotEmpty;
+    final nickname = project.clientNickname?.trim() ?? '';
+    final showStartDate =
+        project.status.canEditProjectDates && project.hasStartDate;
+    final showEndDate =
+        project.status.canEditProjectDates && project.hasEndDate;
 
     return Card(
       color: AppColors.of(context).cardBackground,
@@ -59,6 +65,13 @@ class ProjectCardWidget extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
+                        if (nickname.isNotEmpty)
+                          Text(
+                            ArabicNumberTransformer.transform(nickname),
+                            style: AppTextStyles.of(context).caption,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         if (hasClientName) ...[
                           const SizedBox(height: 4),
                           Text(
@@ -146,53 +159,58 @@ class ProjectCardWidget extends StatelessWidget {
                 status: project.status,
               ),
 
-              const SizedBox(height: 16),
+              if (showStartDate || showEndDate) ...[
+                const SizedBox(height: 16),
 
-              // Dates
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'تاريخ البدء',
-                          style: AppTextStyles.of(context).caption,
+                Row(
+                  children: [
+                    if (showStartDate)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'تاريخ البدء',
+                              style: AppTextStyles.of(context).caption,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              ArabicNumberTransformer.transform(
+                                dateFormat.format(project.startDate),
+                              ),
+                              style: AppTextStyles.of(context).bodyMedium
+                                  .copyWith(
+                                    color: AppColors.of(context).textPrimary,
+                                  ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          ArabicNumberTransformer.transform(
-                            dateFormat.format(project.startDate),
-                          ),
-                          style: AppTextStyles.of(context).bodyMedium.copyWith(
-                            color: AppColors.of(context).textPrimary,
-                          ),
+                      ),
+                    if (showEndDate)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'تاريخ الانتهاء',
+                              style: AppTextStyles.of(context).caption,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              ArabicNumberTransformer.transform(
+                                dateFormat.format(project.endDate),
+                              ),
+                              style: AppTextStyles.of(context).bodyMedium
+                                  .copyWith(
+                                    color: AppColors.of(context).textPrimary,
+                                  ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'تاريخ الانتهاء',
-                          style: AppTextStyles.of(context).caption,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          ArabicNumberTransformer.transform(
-                            dateFormat.format(project.endDate),
-                          ),
-                          style: AppTextStyles.of(context).bodyMedium.copyWith(
-                            color: AppColors.of(context).textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                      ),
+                  ],
+                ),
+              ],
 
               // Manager info
               if (project.manager != null) ...[

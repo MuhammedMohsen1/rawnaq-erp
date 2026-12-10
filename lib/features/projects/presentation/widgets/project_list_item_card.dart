@@ -73,6 +73,9 @@ class _ProjectListItemCardState extends State<ProjectListItemCard> {
     final receivedProgress = projectTotalPrice > 0
         ? (widget.project.totalExpenses / projectTotalPrice).clamp(0.0, 1.0)
         : null;
+    final clientName = widget.project.clientName?.trim();
+    final title = clientName == null || clientName.isEmpty ? '—' : clientName;
+    final nickname = widget.project.clientNickname?.trim() ?? '';
     final compact = widget.compact;
     final borderRadius = compact ? 14.0 : 18.0;
 
@@ -143,9 +146,7 @@ class _ProjectListItemCardState extends State<ProjectListItemCard> {
                                     ),
                                     SizedBox(height: compact ? 3 : 5),
                                     Text(
-                                      ArabicNumberTransformer.transform(
-                                        widget.project.name,
-                                      ),
+                                      ArabicNumberTransformer.transform(title),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTextStyles.of(context)
@@ -159,6 +160,20 @@ class _ProjectListItemCardState extends State<ProjectListItemCard> {
                                             height: compact ? 1.15 : null,
                                           ),
                                     ),
+                                    if (nickname.isNotEmpty)
+                                      Text(
+                                        ArabicNumberTransformer.transform(
+                                          nickname,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTextStyles.of(context).caption
+                                            .copyWith(
+                                              color: AppColors.of(
+                                                context,
+                                              ).textSecondary,
+                                            ),
+                                      ),
                                   ],
                                 ),
                               ),
@@ -194,7 +209,8 @@ class _ProjectListItemCardState extends State<ProjectListItemCard> {
                           ),
                           SizedBox(height: compact ? 4 : 12),
                           ProjectListItemContactRow(
-                            clientName: widget.project.clientName ?? ' --- ',
+                            clientName: title,
+                            projectName: widget.project.name,
                             contacts: widget.project.clientContacts,
                             fallbackPhone: widget.project.clientPhone,
                             mapUrl: widget.project.googleMapLink,
@@ -205,7 +221,9 @@ class _ProjectListItemCardState extends State<ProjectListItemCard> {
                             dateProgress: dateProgress,
                             receivedProgress: receivedProgress,
                             accentColor: meta.accent,
-                            dateInDays: widget.project.deliveryInDays,
+                            dateInDays: dateProgress == null
+                                ? null
+                                : widget.project.deliveryInDays,
                             restInCash: widget.project.restInCash,
                             compact: compact,
                           ),
@@ -295,7 +313,11 @@ _StatusMeta _metaOf(
 }
 
 double? _dateProgress(ProjectEntity project) {
-  if (!project.hasEndDate) return null;
+  if (!project.status.canEditProjectDates ||
+      !project.hasStartDate ||
+      !project.hasEndDate) {
+    return null;
+  }
 
   final start = DateTime(
     project.startDate.year,

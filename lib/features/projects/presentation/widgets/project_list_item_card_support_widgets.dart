@@ -255,6 +255,7 @@ class ProjectListItemCardMenu extends StatelessWidget {
 
 class ProjectListItemContactRow extends StatelessWidget {
   final String clientName;
+  final String projectName;
   final List<ProjectPhoneContact> contacts;
   final String? fallbackPhone;
   final String? mapUrl;
@@ -263,6 +264,7 @@ class ProjectListItemContactRow extends StatelessWidget {
   const ProjectListItemContactRow({
     super.key,
     required this.clientName,
+    required this.projectName,
     this.contacts = const [],
     this.fallbackPhone,
     this.mapUrl,
@@ -281,14 +283,14 @@ class ProjectListItemContactRow extends StatelessWidget {
     return Row(
       children: [
         Icon(
-          Icons.person_outline,
+          Icons.work_outline,
           size: 14,
           color: AppColors.of(context).textMuted,
         ),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            ArabicNumberTransformer.transform(clientName),
+            ArabicNumberTransformer.transform(projectName),
             style: AppTextStyles.of(
               context,
             ).bodyMedium.copyWith(color: AppColors.of(context).textSecondary),

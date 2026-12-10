@@ -365,6 +365,7 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
         type: event.type,
         primaryDepartmentId: event.primaryDepartmentId,
         clientName: event.clientName,
+        clientNickname: event.clientNickname,
         clientPhone: event.clientPhone,
         clientContacts: event.clientContacts,
         clientEmail: event.clientEmail,

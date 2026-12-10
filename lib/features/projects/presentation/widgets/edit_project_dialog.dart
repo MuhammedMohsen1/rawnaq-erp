@@ -6,6 +6,7 @@ import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/widgets/dialog_keyboard_actions.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/project_entity.dart';
+import '../../domain/enums/project_status.dart';
 import '../bloc/projects_bloc.dart';
 import '../bloc/projects_event.dart';
 import 'package:rawnaq/core/utils/arabic_number_transformer.dart';
@@ -23,15 +24,16 @@ class EditProjectDialog extends StatefulWidget {
 class _EditProjectDialogState extends State<EditProjectDialog> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
   final _clientNameController = TextEditingController();
+  final _clientNicknameController = TextEditingController();
+  String _previousClientName = '';
   final _googleMapLinkController = TextEditingController();
   final _projectValueController = TextEditingController();
   final List<TextEditingController> _contactNameControllers = [];
   final List<TextEditingController> _contactPhoneControllers = [];
 
   // Dates
-  late DateTime _startDate;
+  DateTime? _startDate;
   DateTime? _endDate;
 
   @override
@@ -39,8 +41,9 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
     super.initState();
     // Pre-fill form with existing project data
     _nameController.text = widget.project.name;
-    _descriptionController.text = widget.project.description ?? '';
     _clientNameController.text = widget.project.clientName ?? '';
+    _clientNicknameController.text = widget.project.clientNickname ?? '';
+    _previousClientName = _clientNameController.text.trim();
     _googleMapLinkController.text = widget.project.googleMapLink ?? '';
     if (widget.project.type.name.toUpperCase() == 'DESIGN') {
       _projectValueController.text = widget.project.totalPrice.toStringAsFixed(
@@ -52,30 +55,41 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
         : [
             if ((widget.project.clientPhone ?? '').trim().isNotEmpty)
               ProjectPhoneContact(
-                name: widget.project.clientName ?? 'بدون اسم',
+                name: _clientNameController.text,
                 phone: widget.project.clientPhone!,
               ),
           ];
     if (contacts.isEmpty) {
-      _contactNameControllers.add(TextEditingController());
+      _contactNameControllers.add(
+        TextEditingController(text: _clientNameController.text),
+      );
       _contactPhoneControllers.add(TextEditingController());
     } else {
       for (final contact in contacts) {
-        _contactNameControllers.add(TextEditingController(text: contact.name));
+        final name = contact.name.trim();
+        _contactNameControllers.add(
+          TextEditingController(
+            text:
+                _contactNameControllers.isEmpty &&
+                    (name.isEmpty || name == 'بدون اسم')
+                ? _clientNameController.text
+                : contact.name,
+          ),
+        );
         _contactPhoneControllers.add(
           TextEditingController(text: contact.phone),
         );
       }
     }
-    _startDate = widget.project.startDate;
+    _startDate = widget.project.hasStartDate ? widget.project.startDate : null;
     _endDate = widget.project.hasEndDate ? widget.project.endDate : null;
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _descriptionController.dispose();
     _clientNameController.dispose();
+    _clientNicknameController.dispose();
     _googleMapLinkController.dispose();
     _projectValueController.dispose();
     for (final controller in _contactNameControllers) {
@@ -195,16 +209,7 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
           ),
           const SizedBox(height: 16),
 
-          // Description
-          _buildTextField(
-            controller: _descriptionController,
-            label: 'الوصف',
-            hint: 'أدخل وصف المشروع (اختياري)',
-            icon: Icons.description_outlined,
-            maxLines: 3,
-          ),
           if (canEditProjectValue) ...[
-            const SizedBox(height: 16),
             _buildTextField(
               controller: _projectValueController,
               label: 'قيمة المشروع',
@@ -243,6 +248,15 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
             label: 'اسم العميل',
             hint: 'أدخل اسم العميل (اختياري)',
             icon: Icons.person_outline,
+            onChanged: _syncPrimaryContactName,
+          ),
+          const SizedBox(height: 16),
+
+          _buildTextField(
+            controller: _clientNicknameController,
+            label: 'لقب العميل (اختياري)',
+            hint: 'مثال: أم علي',
+            icon: Icons.badge_outlined,
           ),
           const SizedBox(height: 16),
 
@@ -256,41 +270,43 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
             icon: Icons.map_outlined,
             keyboardType: TextInputType.url,
           ),
-          const SizedBox(height: 24),
+          if (widget.project.status.canEditProjectDates) ...[
+            const SizedBox(height: 24),
 
-          // Dates Section
-          Text(
-            'تواريخ المشروع',
-            style: AppTextStyles.of(context).bodyLarge.copyWith(
-              color: AppColors.of(context).textPrimary,
-              fontWeight: FontWeight.w600,
+            Text(
+              'تواريخ المشروع',
+              style: AppTextStyles.of(context).bodyLarge.copyWith(
+                color: AppColors.of(context).textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-          _buildDatePicker(
-            label: 'تاريخ البداية',
-            date: _startDate,
-            onDateSelected: (date) {
-              setState(() {
-                _startDate = date;
-                if (_endDate != null && _endDate!.isBefore(_startDate)) {
-                  _endDate = _startDate;
-                }
-              });
-            },
-          ),
-          const SizedBox(height: 16),
+            _buildDatePicker(
+              label: 'تاريخ البداية',
+              date: _startDate,
+              onDateSelected: (date) {
+                setState(() {
+                  _startDate = date;
+                  if (_endDate != null && _endDate!.isBefore(date)) {
+                    _endDate = date;
+                  }
+                });
+              },
+            ),
+            const SizedBox(height: 16),
 
-          _buildDatePicker(
-            label: 'تاريخ الانتهاء',
-            date: _endDate,
-            onDateSelected: (date) {
-              setState(() {
-                _endDate = date;
-              });
-            },
-          ),
+            _buildDatePicker(
+              label: 'تاريخ الانتهاء',
+              date: _endDate,
+              firstDate: _startDate,
+              onDateSelected: (date) {
+                setState(() {
+                  _endDate = date;
+                });
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -376,6 +392,7 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
     int maxLines = 1,
     TextInputType? keyboardType,
     String? Function(String?)? validator,
+    ValueChanged<String>? onChanged,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,6 +411,7 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
           maxLines: maxLines,
           keyboardType: keyboardType,
           validator: validator,
+          onChanged: onChanged,
           style: AppTextStyles.of(
             context,
           ).bodyMedium.copyWith(color: AppColors.of(context).textPrimary),
@@ -447,6 +465,7 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
   Widget _buildDatePicker({
     required String label,
     required DateTime? date,
+    DateTime? firstDate,
     required Function(DateTime) onDateSelected,
   }) {
     return Column(
@@ -462,10 +481,14 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
         const SizedBox(height: 8),
         InkWell(
           onTap: () async {
+            final earliestDate = firstDate ?? DateTime(2000);
+            final initialDate = date ?? DateTime.now();
             final selectedDate = await showDatePicker(
               context: context,
-              initialDate: date ?? DateTime.now(),
-              firstDate: DateTime(2000),
+              initialDate: initialDate.isBefore(earliestDate)
+                  ? earliestDate
+                  : initialDate,
+              firstDate: earliestDate,
               lastDate: DateTime(2100),
               builder: (context, child) {
                 return Theme(
@@ -581,13 +604,15 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
     // Create updated project entity
     final updatedProject = widget.project.copyWith(
       name: _nameController.text.trim(),
-      description: _descriptionController.text.trim(),
       startDate: _startDate,
+      hasStartDate: _startDate != null,
       clientName: _clientNameController.text.trim(),
+      clientNickname: _clientNicknameController.text.trim(),
       clientPhone: contacts.isEmpty ? '' : contacts.first.phone,
       clientContacts: contacts,
       googleMapLink: _googleMapLinkController.text.trim(),
-      endDate: _endDate ?? widget.project.endDate,
+      endDate: _endDate,
+      hasEndDate: _endDate != null,
       totalPrice: updatedProjectValue,
     );
 
@@ -598,13 +623,25 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
     Navigator.of(context).pop();
   }
 
+  void _syncPrimaryContactName(String value) {
+    final contactName = _contactNameControllers.first;
+    final name = contactName.text.trim();
+    if (name.isEmpty || name == _previousClientName) {
+      contactName.text = value;
+    }
+    _previousClientName = value.trim();
+  }
+
   List<ProjectPhoneContact> _collectContacts() {
     final contacts = <ProjectPhoneContact>[];
 
     for (var i = 0; i < _contactPhoneControllers.length; i++) {
       final name = _contactNameControllers[i].text.trim();
       final phone = _contactPhoneControllers[i].text.trim();
-      if (name.isEmpty && phone.isEmpty) continue;
+      if (phone.isEmpty &&
+          (name.isEmpty || (i == 0 && name == _previousClientName))) {
+        continue;
+      }
 
       contacts.add(
         ProjectPhoneContact(

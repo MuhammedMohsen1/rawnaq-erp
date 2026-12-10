@@ -25,6 +25,9 @@ enum ProjectStatus {
 
 /// Extension methods for ProjectStatus
 extension ProjectStatusExtension on ProjectStatus {
+  bool get canEditProjectDates =>
+      this == ProjectStatus.execution || this == ProjectStatus.completed;
+
   /// Get the Arabic display name for the status
   String get arabicName {
     switch (this) {

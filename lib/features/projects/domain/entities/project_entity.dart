@@ -62,6 +62,7 @@ class ProjectEntity extends Equatable {
   final int progress; // 0-100
   final DateTime startDate;
   final DateTime endDate;
+  final bool hasStartDate;
   final bool hasEndDate;
   final double totalCost;
   final double totalPrice;
@@ -74,6 +75,7 @@ class ProjectEntity extends Equatable {
   final List<TeamMemberEntity>? teamMembers;
   final String? description;
   final String? clientName;
+  final String? clientNickname;
   final String? clientPhone;
   final List<ProjectPhoneContact> clientContacts;
   final String? googleMapLink;
@@ -92,6 +94,7 @@ class ProjectEntity extends Equatable {
     required this.progress,
     required this.startDate,
     required this.endDate,
+    this.hasStartDate = true,
     this.hasEndDate = true,
     this.totalCost = 0,
     this.totalPrice = 0,
@@ -104,6 +107,7 @@ class ProjectEntity extends Equatable {
     this.teamMembers,
     this.description,
     this.clientName,
+    this.clientNickname,
     this.clientPhone,
     this.clientContacts = const [],
     this.googleMapLink,
@@ -129,6 +133,7 @@ class ProjectEntity extends Equatable {
     progress,
     startDate,
     endDate,
+    hasStartDate,
     hasEndDate,
     totalCost,
     totalPrice,
@@ -141,6 +146,7 @@ class ProjectEntity extends Equatable {
     teamMembers,
     description,
     clientName,
+    clientNickname,
     clientPhone,
     clientContacts,
     googleMapLink,
@@ -161,6 +167,7 @@ class ProjectEntity extends Equatable {
     int? progress,
     DateTime? startDate,
     DateTime? endDate,
+    bool? hasStartDate,
     bool? hasEndDate,
     double? totalCost,
     double? totalPrice,
@@ -173,6 +180,7 @@ class ProjectEntity extends Equatable {
     List<TeamMemberEntity>? teamMembers,
     String? description,
     String? clientName,
+    String? clientNickname,
     String? clientPhone,
     List<ProjectPhoneContact>? clientContacts,
     String? googleMapLink,
@@ -191,6 +199,7 @@ class ProjectEntity extends Equatable {
       progress: progress ?? this.progress,
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
+      hasStartDate: hasStartDate ?? this.hasStartDate,
       hasEndDate: hasEndDate ?? this.hasEndDate,
       totalCost: totalCost ?? this.totalCost,
       totalPrice: totalPrice ?? this.totalPrice,
@@ -204,6 +213,7 @@ class ProjectEntity extends Equatable {
       teamMembers: teamMembers ?? this.teamMembers,
       description: description ?? this.description,
       clientName: clientName ?? this.clientName,
+      clientNickname: clientNickname ?? this.clientNickname,
       clientPhone: clientPhone ?? this.clientPhone,
       clientContacts: clientContacts ?? this.clientContacts,
       googleMapLink: googleMapLink ?? this.googleMapLink,

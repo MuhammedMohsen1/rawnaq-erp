@@ -27,8 +27,9 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
   // Form fields
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
   final _clientNameController = TextEditingController();
+  final _clientNicknameController = TextEditingController();
+  String _previousClientName = '';
   final _googleMapLinkController = TextEditingController();
   final _projectValueController = TextEditingController();
   final List<TextEditingController> _installmentAmountControllers = [
@@ -44,7 +45,7 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
   final List<TextEditingController> _contactPhoneControllers = [
     TextEditingController(),
   ];
-  DateTime _startDate = DateTime.now();
+  final DateTime _initialInstallmentDate = DateTime.now();
 
   // Department selection (for now, using mock data - should be fetched from API)
   String? _selectedDepartmentId;
@@ -76,8 +77,8 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
   @override
   void dispose() {
     _nameController.dispose();
-    _descriptionController.dispose();
     _clientNameController.dispose();
+    _clientNicknameController.dispose();
     _googleMapLinkController.dispose();
     _projectValueController.dispose();
     for (final controller in _installmentAmountControllers) {
@@ -319,25 +320,6 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
           _buildDepartmentDisplay(),
           const SizedBox(height: 16),
 
-          _buildDatePicker(
-            label: 'تاريخ البداية',
-            date: _startDate,
-            onDateSelected: (date) {
-              setState(() {
-                _startDate = date;
-              });
-            },
-          ),
-          const SizedBox(height: 16),
-
-          // Description
-          _buildTextField(
-            controller: _descriptionController,
-            label: 'الوصف',
-            hint: 'أدخل وصف المشروع (اختياري)',
-            icon: Icons.description_outlined,
-            maxLines: 3,
-          ),
           const SizedBox(height: 24),
 
           // Client Information Section
@@ -355,6 +337,15 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
             label: 'اسم العميل',
             hint: 'أدخل اسم العميل (اختياري)',
             icon: Icons.person_outline,
+            onChanged: _syncPrimaryContactName,
+          ),
+          const SizedBox(height: 16),
+
+          _buildTextField(
+            controller: _clientNicknameController,
+            label: 'لقب العميل (اختياري)',
+            hint: 'مثال: أم علي',
+            icon: Icons.badge_outlined,
           ),
           const SizedBox(height: 16),
 
@@ -488,9 +479,10 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
                   _installmentNotesControllers.add(TextEditingController());
                   _installmentDueDates.add(
                     DateTime(
-                      _startDate.year,
-                      _startDate.month + _installmentDueDates.length,
-                      _startDate.day,
+                      _initialInstallmentDate.year,
+                      _initialInstallmentDate.month +
+                          _installmentDueDates.length,
+                      _initialInstallmentDate.day,
                     ),
                   );
                 });
@@ -568,6 +560,7 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
     int maxLines = 1,
     TextInputType? keyboardType,
     String? Function(String?)? validator,
+    ValueChanged<String>? onChanged,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -586,6 +579,7 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
           maxLines: maxLines,
           keyboardType: keyboardType,
           validator: validator,
+          onChanged: onChanged,
           style: AppTextStyles.of(
             context,
           ).bodyMedium.copyWith(color: AppColors.of(context).textPrimary),
@@ -875,22 +869,18 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
       context.read<ProjectsBloc>().add(
         CreateProjectWithData(
           name: _nameController.text.trim(),
-          description: _descriptionController.text.trim().isEmpty
-              ? null
-              : _descriptionController.text.trim(),
           type: _selectedProjectType ?? 'EXECUTION',
           primaryDepartmentId: _selectedDepartmentId ?? '',
           clientName: _clientNameController.text.trim().isEmpty
               ? null
               : _clientNameController.text.trim(),
+          clientNickname: _clientNicknameController.text.trim(),
           clientPhone: contacts.isEmpty ? null : contacts.first.phone,
           clientContacts: contacts,
           clientEmail: null, // Email not needed
           googleMapLink: _googleMapLinkController.text.trim().isEmpty
               ? null
               : _googleMapLinkController.text.trim(),
-          startDate: _startDate,
-          endDate: null, // End date not required when creating
           deadline: null, // Deadline not needed
           progress: 0, // Progress starts at 0
           projectValue: projectValue,
@@ -903,13 +893,25 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
     }
   }
 
+  void _syncPrimaryContactName(String value) {
+    final contactName = _contactNameControllers.first;
+    final name = contactName.text.trim();
+    if (name.isEmpty || name == _previousClientName) {
+      contactName.text = value;
+    }
+    _previousClientName = value.trim();
+  }
+
   List<ProjectPhoneContact> _collectContacts() {
     final contacts = <ProjectPhoneContact>[];
 
     for (var i = 0; i < _contactPhoneControllers.length; i++) {
       final name = _contactNameControllers[i].text.trim();
       final phone = _contactPhoneControllers[i].text.trim();
-      if (name.isEmpty && phone.isEmpty) continue;
+      if (phone.isEmpty &&
+          (name.isEmpty || (i == 0 && name == _previousClientName))) {
+        continue;
+      }
 
       contacts.add(
         ProjectPhoneContact(

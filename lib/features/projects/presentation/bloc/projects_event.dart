@@ -119,6 +119,7 @@ class CreateProjectWithData extends ProjectsEvent {
   final String type; // 'DESIGN' or 'EXECUTION'
   final String primaryDepartmentId;
   final String? clientName;
+  final String? clientNickname;
   final String? clientPhone;
   final List<ProjectPhoneContact> clientContacts;
   final String? clientEmail;
@@ -136,6 +137,7 @@ class CreateProjectWithData extends ProjectsEvent {
     required this.type,
     required this.primaryDepartmentId,
     this.clientName,
+    this.clientNickname,
     this.clientPhone,
     this.clientContacts = const [],
     this.clientEmail,
@@ -155,6 +157,7 @@ class CreateProjectWithData extends ProjectsEvent {
     type,
     primaryDepartmentId,
     clientName,
+    clientNickname,
     clientPhone,
     clientContacts,
     clientEmail,

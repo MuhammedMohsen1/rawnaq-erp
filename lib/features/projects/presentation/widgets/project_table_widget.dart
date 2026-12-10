@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../domain/entities/project_entity.dart';
+import '../../domain/enums/project_status.dart';
 import '../../domain/enums/project_type.dart';
 import 'status_badge_widget.dart';
 import 'progress_indicator_widget.dart';
@@ -187,7 +188,10 @@ class ProjectTableWidget extends StatelessWidget {
                                 flex: 2,
                                 child: Text(
                                   ArabicNumberTransformer.transform(
-                                    dateFormat.format(project.startDate),
+                                    project.status.canEditProjectDates &&
+                                            project.hasStartDate
+                                        ? dateFormat.format(project.startDate)
+                                        : '—',
                                   ),
                                   style: AppTextStyles.of(context).tableCell,
                                 ),
@@ -198,7 +202,10 @@ class ProjectTableWidget extends StatelessWidget {
                                 flex: 2,
                                 child: Text(
                                   ArabicNumberTransformer.transform(
-                                    dateFormat.format(project.endDate),
+                                    project.status.canEditProjectDates &&
+                                            project.hasEndDate
+                                        ? dateFormat.format(project.endDate)
+                                        : '—',
                                   ),
                                   style: AppTextStyles.of(context).tableCell,
                                 ),

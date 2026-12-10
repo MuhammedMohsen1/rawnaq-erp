@@ -280,7 +280,7 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
     return projects
         .map(
           (project) =>
-              '${project.id}:${project.name}:${project.status.name}:${project.archived}:${project.clientName ?? ''}:${project.clientContacts.length}:${project.googleMapLink ?? ''}:${project.startDate.toIso8601String()}:${project.endDate.toIso8601String()}:${project.hasEndDate}:${project.totalCost}:${project.totalPrice}:${project.totalAmountAfterDeduction}:${project.totalReceived}:${project.totalExpenses}:${project.lastEditAt?.toIso8601String() ?? ''}:${project.teamMembers?.length ?? 0}',
+              '${project.id}:${project.name}:${project.status.name}:${project.archived}:${project.clientName ?? ''}:${project.clientNickname ?? ''}:${project.clientContacts.length}:${project.googleMapLink ?? ''}:${project.startDate.toIso8601String()}:${project.endDate.toIso8601String()}:${project.hasStartDate}:${project.hasEndDate}:${project.totalCost}:${project.totalPrice}:${project.totalAmountAfterDeduction}:${project.totalReceived}:${project.totalExpenses}:${project.lastEditAt?.toIso8601String() ?? ''}:${project.teamMembers?.length ?? 0}',
         )
         .join('|');
   }
