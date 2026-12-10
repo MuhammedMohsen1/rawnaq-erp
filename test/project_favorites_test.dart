@@ -14,7 +14,8 @@ import 'package:rawnaq/features/projects/data/repositories/projects_repository_i
 import 'package:rawnaq/features/projects/domain/entities/project_entity.dart';
 import 'package:rawnaq/features/projects/presentation/bloc/projects_bloc.dart';
 import 'package:rawnaq/features/projects/presentation/bloc/projects_state.dart';
-import 'package:rawnaq/features/projects/presentation/widgets/edit_project_dialog.dart';
+import 'package:rawnaq/features/projects/presentation/pages/projects_list_page.dart';
+import 'package:rawnaq/features/projects/presentation/widgets/project_list_item_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _TestAuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
@@ -55,9 +56,28 @@ void main() {
   testWidgets('home separates favorites and opens the execution workspace', (
     tester,
   ) async {
+    Map<String, dynamic>? removal;
     DioHelper.dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (request, handler) {
+          if (request.method == 'PATCH') {
+            expect(request.path, '/projects/design-1');
+            removal = Map<String, dynamic>.from(request.data as Map);
+            handler.resolve(
+              Response(
+                requestOptions: request,
+                statusCode: 200,
+                data: {
+                  'data': {
+                    'id': 'design-1',
+                    'name': 'Favorite design',
+                    ...removal!,
+                  },
+                },
+              ),
+            );
+            return;
+          }
           expect(request.queryParameters['favoritesOnly'], 'true');
           handler.resolve(
             Response(
@@ -116,17 +136,34 @@ void main() {
     expect(find.text('مشاريع التصميم'), findsOneWidget);
     expect(find.text('مشاريع التنفيذ'), findsOneWidget);
     expect(find.text('Favorite design'), findsOneWidget);
+    expect(find.byType(ProjectListItemCard), findsNWidgets(2));
     expect(
       tester.getTopLeft(find.text('مشاريع التنفيذ')).dy,
       lessThan(tester.getTopLeft(find.text('مشاريع التصميم')).dy),
     );
     expect(find.text('Ordinary project'), findsNothing);
+    final designCard = find.ancestor(
+      of: find.text('Favorite design'),
+      matching: find.byType(ProjectListItemCard),
+    );
+    final designMenu = find.descendant(
+      of: designCard,
+      matching: find.byTooltip('خيارات المشروع'),
+    );
+    await tester.ensureVisible(designMenu);
+    await tester.tap(designMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إزالة من المفضلة'));
+    await tester.pumpAndSettle();
+    expect(removal, {'isFavorite': false});
+    expect(find.text('Favorite design'), findsNothing);
+    expect(find.text('لا توجد مشاريع تصميم مفضلة'), findsOneWidget);
     await tester.tap(find.text('Favorite execution'));
     await tester.pumpAndSettle();
     expect(find.text('Opened execution'), findsOneWidget);
   });
 
-  testWidgets('edit dialog saves the optional favorite switch', (tester) async {
+  testWidgets('project three-dot menu adds a favorite', (tester) async {
     Map<String, dynamic>? update;
     DioHelper.dio.interceptors.add(
       InterceptorsWrapper(
@@ -139,9 +176,7 @@ void main() {
               requestOptions: request,
               statusCode: 200,
               data: {
-                'data': request.method == 'PATCH'
-                    ? {'id': 'project', 'name': 'Project', ...update!}
-                    : {'projects': [], 'total': 0},
+                'data': {'id': 'project', 'name': 'Project', ...?update},
               },
             ),
           );
@@ -157,38 +192,21 @@ void main() {
             create: (_) => _LoadedProjectsBloc(project),
           ),
         ],
-        child: MaterialApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (_) => BlocProvider.value(
-                    value: context.read<ProjectsBloc>(),
-                    child: EditProjectDialog(project: project),
-                  ),
-                ),
-                child: const Text('Edit project'),
-              ),
-            ),
-          ),
-        ),
+        child: const MaterialApp(home: ProjectsListPage()),
       ),
     );
-    await tester.tap(find.text('Edit project'));
     await tester.pumpAndSettle();
-    final favorite = find.byType(SwitchListTile);
-    expect(tester.widget<SwitchListTile>(favorite).value, isFalse);
-    await tester.ensureVisible(favorite);
-    await tester.tap(favorite);
+    await tester.tap(find.byTooltip('خيارات المشروع'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.text('إضافة للمفضلة'));
     await tester.pumpAndSettle();
-    expect(update?['isFavorite'], isTrue);
-    expect(find.byType(EditProjectDialog), findsNothing);
+    expect(update, {'isFavorite': true});
+    await tester.tap(find.byTooltip('خيارات المشروع'));
+    await tester.pumpAndSettle();
+    expect(find.text('إزالة من المفضلة'), findsOneWidget);
   });
 
-  test('project update sends favorite only when explicitly changed', () async {
+  test('favorite writes do not send project metadata', () async {
     final payloads = <Map<String, dynamic>>[];
     DioHelper.dio.interceptors.add(
       InterceptorsWrapper(
@@ -211,12 +229,12 @@ void main() {
     final project = ProjectModel.fromJson({'id': 'project', 'name': 'Project'});
 
     await repository.updateProject(project);
-    final saved = await repository.updateProject(project, isFavorite: true);
-    await repository.updateProject(project, isFavorite: false);
+    final saved = await repository.setProjectFavorite(project.id, true);
+    await repository.setProjectFavorite(project.id, false);
 
     expect(payloads.first.containsKey('isFavorite'), isFalse);
-    expect(payloads[1]['isFavorite'], isTrue);
-    expect(payloads[2]['isFavorite'], isFalse);
+    expect(payloads[1], {'isFavorite': true});
+    expect(payloads[2], {'isFavorite': false});
     expect(saved.fold((_) => false, (project) => project.isFavorite), isTrue);
   });
 }

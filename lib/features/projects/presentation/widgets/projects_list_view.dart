@@ -4,7 +4,6 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
-import '../../../../core/utils/responsive_layout.dart';
 import '../../domain/entities/project_entity.dart';
 import '../../domain/enums/project_status.dart';
 import '../bloc/projects_state.dart';
@@ -45,6 +44,7 @@ class ProjectsListView extends StatelessWidget {
   final Future<List<ProjectEntity>> Function(int offset) onFetchPage;
   final ValueChanged<ProjectEntity> onNavigate;
   final ValueChanged<ProjectEntity> onEdit;
+  final ProjectFavoriteAction onFavoriteChanged;
   final ValueChanged<ProjectEntity>? onArchive;
   final ValueChanged<ProjectEntity>? onDelete;
   final ValueChanged<ProjectEntity>? onRestore;
@@ -74,6 +74,7 @@ class ProjectsListView extends StatelessWidget {
     required this.onFetchPage,
     required this.onNavigate,
     required this.onEdit,
+    required this.onFavoriteChanged,
     required this.onArchive,
     required this.onDelete,
     required this.onRestore,
@@ -129,6 +130,7 @@ class ProjectsListView extends StatelessWidget {
                   onRetry: onRetry,
                   onNavigate: onNavigate,
                   onEdit: onEdit,
+                  onFavoriteChanged: onFavoriteChanged,
                   onArchive: onArchive,
                   onDelete: onDelete,
                   onRestore: onRestore,
@@ -194,6 +196,7 @@ class _PagedProjectsGrid extends StatelessWidget {
   final VoidCallback onRetry;
   final ValueChanged<ProjectEntity> onNavigate;
   final ValueChanged<ProjectEntity> onEdit;
+  final ProjectFavoriteAction onFavoriteChanged;
   final ValueChanged<ProjectEntity>? onArchive;
   final ValueChanged<ProjectEntity>? onDelete;
   final ValueChanged<ProjectEntity>? onRestore;
@@ -210,6 +213,7 @@ class _PagedProjectsGrid extends StatelessWidget {
     required this.onRetry,
     required this.onNavigate,
     required this.onEdit,
+    required this.onFavoriteChanged,
     required this.onArchive,
     required this.onDelete,
     required this.onRestore,
@@ -225,11 +229,7 @@ class _PagedProjectsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isCompact =
-            constraints.maxWidth < 680 || ResponsiveLayout.isMobile(context);
-        final maxExtent = isCompact ? constraints.maxWidth : 390.0;
-        final nicknameHeight = MediaQuery.textScalerOf(context).scale(18);
-        final cardHeight = (isCompact ? 158.0 : 190.0) + nicknameHeight;
+        final grid = ProjectListCardGrid(context, constraints.maxWidth);
 
         return PagingListener<int, ProjectEntity>(
           controller: pagingController,
@@ -246,12 +246,7 @@ class _PagedProjectsGrid extends StatelessWidget {
                 state: pagingState,
                 fetchNextPage: fetchNextPage,
                 padding: const EdgeInsets.only(bottom: 28),
-                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: maxExtent,
-                  mainAxisExtent: cardHeight,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                ),
+                gridDelegate: grid.delegate,
                 builderDelegate: PagedChildBuilderDelegate<ProjectEntity>(
                   invisibleItemsThreshold: 4,
                   firstPageProgressIndicatorBuilder: (_) =>
@@ -269,14 +264,16 @@ class _PagedProjectsGrid extends StatelessWidget {
                   noMoreItemsIndicatorBuilder: (_) =>
                       const ProjectsListNoMoreProjects(),
                   itemBuilder: (context, project, index) => ProjectListItemCard(
+                    key: ValueKey(project.id),
                     project: project,
-                    compact: isCompact,
+                    compact: grid.compact,
                     enableNavigation: enableNavigation,
                     showArchiveActions: showArchiveActions,
                     showRestoreActions: showRestoreActions,
                     showStatusActions: showStatusActions,
                     onNavigate: onNavigate,
                     onEdit: onEdit,
+                    onFavoriteChanged: onFavoriteChanged,
                     onArchive: onArchive,
                     onDelete: onDelete,
                     onRestore: onRestore,

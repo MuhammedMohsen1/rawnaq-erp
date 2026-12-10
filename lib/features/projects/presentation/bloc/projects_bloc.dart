@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/repositories/projects_repository.dart';
 import '../../data/repositories/projects_repository_impl.dart';
@@ -22,6 +24,7 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
     on<CreateProject>(_onCreateProject);
     on<CreateProjectWithData>(_onCreateProjectWithData);
     on<UpdateProject>(_onUpdateProject);
+    on<_SetProjectFavorite>(_onSetProjectFavorite);
     on<DeleteProject>(_onDeleteProject);
     on<RestoreProject>(_onRestoreProject);
     on<UpdateProjectStatus>(_onUpdateProjectStatus);
@@ -396,6 +399,49 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
     }
   }
 
+  Future<bool> setProjectFavorite(String id, bool isFavorite) {
+    if (isClosed) return Future.value(false);
+
+    final completion = Completer<bool>();
+    add(_SetProjectFavorite(id, isFavorite, completion));
+    return completion.future;
+  }
+
+  Future<void> _onSetProjectFavorite(
+    _SetProjectFavorite event,
+    Emitter<ProjectsState> emit,
+  ) async {
+    final result = await _repository.setProjectFavorite(
+      event.id,
+      event.isFavorite,
+    );
+    final saved = result.fold((_) => false, (saved) {
+      final currentState = state;
+      if (currentState is ProjectsLoaded && !emit.isDone) {
+        emit(
+          currentState.copyWith(
+            projects: currentState.projects
+                .map(
+                  (project) => project.id == event.id
+                      ? project.copyWith(isFavorite: saved.isFavorite)
+                      : project,
+                )
+                .toList(),
+            filteredProjects: currentState.filteredProjects
+                .map(
+                  (project) => project.id == event.id
+                      ? project.copyWith(isFavorite: saved.isFavorite)
+                      : project,
+                )
+                .toList(),
+          ),
+        );
+      }
+      return saved.isFavorite == event.isFavorite;
+    });
+    event.completion.complete(saved);
+  }
+
   Future<void> _onUpdateProject(
     UpdateProject event,
     Emitter<ProjectsState> emit,
@@ -404,10 +450,7 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
       final currentState = state as ProjectsLoaded;
       emit(ProjectsOperationInProgress(currentState));
 
-      final result = await _repository.updateProject(
-        event.project,
-        isFavorite: event.isFavorite,
-      );
+      final result = await _repository.updateProject(event.project);
 
       result.fold(
         (failure) {
@@ -588,4 +631,15 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
       emit(currentState.copyWith(isTableView: event.isTableView));
     }
   }
+}
+
+class _SetProjectFavorite extends ProjectsEvent {
+  final String id;
+  final bool isFavorite;
+  final Completer<bool> completion;
+
+  const _SetProjectFavorite(this.id, this.isFavorite, this.completion);
+
+  @override
+  List<Object?> get props => [id, isFavorite];
 }

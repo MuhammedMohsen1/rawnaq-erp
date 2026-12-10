@@ -301,15 +301,28 @@ class ProjectsRepositoryImpl implements ProjectsRepository {
   }
 
   @override
+  Future<Either<Failure, ProjectEntity>> setProjectFavorite(
+    String id,
+    bool isFavorite,
+  ) async {
+    try {
+      final response = await _dataSource.updateProject(id, {
+        'isFavorite': isFavorite,
+      });
+      return Right(ProjectModel.fromJson(response));
+    } catch (e) {
+      return Left(_attachmentFailure(e));
+    }
+  }
+
+  @override
   Future<Either<Failure, ProjectEntity>> updateProject(
-    ProjectEntity project, {
-    bool? isFavorite,
-  }) async {
+    ProjectEntity project,
+  ) async {
     try {
       // Convert entity to API format
       final projectData = <String, dynamic>{
         'name': project.name,
-        if (isFavorite != null) 'isFavorite': isFavorite,
         if (project.status.canEditProjectDates && project.hasStartDate)
           'startDate': project.startDate.toIso8601String(),
         if (project.status.canEditProjectDates && project.hasEndDate)

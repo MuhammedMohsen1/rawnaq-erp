@@ -175,12 +175,10 @@ class CreateProjectWithData extends ProjectsEvent {
 class UpdateProject extends ProjectsEvent {
   final ProjectEntity project;
 
-  final bool? isFavorite;
-
-  const UpdateProject(this.project, {this.isFavorite});
+  const UpdateProject(this.project);
 
   @override
-  List<Object?> get props => [project, isFavorite];
+  List<Object?> get props => [project];
 }
 
 /// Delete a project

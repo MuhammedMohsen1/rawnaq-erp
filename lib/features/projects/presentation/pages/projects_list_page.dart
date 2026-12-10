@@ -127,6 +127,9 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
                 onFetchPage: _fetchPage,
                 onNavigate: (project) => _navigate(context, project),
                 onEdit: (project) => _showEditDialog(context, project),
+                onFavoriteChanged: (project, isFavorite) => context
+                    .read<ProjectsBloc>()
+                    .setProjectFavorite(project.id, isFavorite),
                 onArchive: widget.showArchiveActions && isAdmin
                     ? (project) =>
                           _showArchiveDialog(context, project.id, project.name)

@@ -34,10 +34,12 @@ abstract class ProjectsRepository {
   Future<Either<Failure, ProjectEntity>> createProject(ProjectEntity project);
 
   /// Update an existing project
-  Future<Either<Failure, ProjectEntity>> updateProject(
-    ProjectEntity project, {
-    bool? isFavorite,
-  });
+  Future<Either<Failure, ProjectEntity>> updateProject(ProjectEntity project);
+
+  Future<Either<Failure, ProjectEntity>> setProjectFavorite(
+    String id,
+    bool isFavorite,
+  );
 
   /// Delete a project
   Future<Either<Failure, void>> deleteProject(String id);

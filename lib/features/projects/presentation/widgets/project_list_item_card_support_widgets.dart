@@ -135,7 +135,10 @@ class ProjectListItemPipelineLabel extends StatelessWidget {
 }
 
 class ProjectListItemCardMenu extends StatelessWidget {
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
+  final VoidCallback? onToggleFavorite;
+  final bool isFavorite;
+  final bool updatingFavorite;
   final VoidCallback? onArchive;
   final VoidCallback? onDelete;
   final VoidCallback? onRestore;
@@ -144,7 +147,10 @@ class ProjectListItemCardMenu extends StatelessWidget {
 
   const ProjectListItemCardMenu({
     super.key,
-    required this.onEdit,
+    this.onEdit,
+    this.onToggleFavorite,
+    this.isFavorite = false,
+    this.updatingFavorite = false,
     this.onArchive,
     this.onDelete,
     this.onRestore,
@@ -167,16 +173,34 @@ class ProjectListItemCardMenu extends StatelessWidget {
         ),
         color: AppColors.of(context).cardBackground,
         itemBuilder: (_) => [
-          const PopupMenuItem(
-            value: 'edit',
-            child: Row(
-              children: [
-                Icon(Icons.edit_outlined, size: 18),
-                SizedBox(width: 8),
-                Text('تعديل'),
-              ],
+          if (onEdit != null)
+            const PopupMenuItem(
+              value: 'edit',
+              child: Row(
+                children: [
+                  Icon(Icons.edit_outlined, size: 18),
+                  SizedBox(width: 8),
+                  Text('تعديل'),
+                ],
+              ),
             ),
-          ),
+          if (onToggleFavorite != null)
+            PopupMenuItem(
+              value: 'favorite',
+              enabled: !updatingFavorite,
+              child: Row(
+                children: [
+                  Icon(
+                    isFavorite
+                        ? Icons.star_rounded
+                        : Icons.star_outline_rounded,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(isFavorite ? 'إزالة من المفضلة' : 'إضافة للمفضلة'),
+                ],
+              ),
+            ),
           if (onMoveToExecution != null)
             const PopupMenuItem(
               value: 'execution',
@@ -231,8 +255,11 @@ class ProjectListItemCardMenu extends StatelessWidget {
         ],
         onSelected: (value) {
           switch (value) {
+            case 'favorite':
+              onToggleFavorite?.call();
+              break;
             case 'edit':
-              onEdit();
+              onEdit?.call();
               break;
             case 'archive':
               onArchive?.call();

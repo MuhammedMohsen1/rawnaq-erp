@@ -5,11 +5,36 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/utils/responsive_layout.dart';
 import '../../domain/entities/project_entity.dart';
 import '../../domain/enums/project_status.dart';
 import '../../domain/enums/project_type.dart';
 import '../widgets/project_list_item_card_support_widgets.dart';
 import 'package:rawnaq/core/utils/arabic_number_transformer.dart';
+
+typedef ProjectFavoriteAction =
+    Future<bool> Function(ProjectEntity project, bool isFavorite);
+
+class ProjectListCardGrid {
+  final bool compact;
+  final SliverGridDelegate delegate;
+
+  const ProjectListCardGrid._(this.compact, this.delegate);
+
+  factory ProjectListCardGrid(BuildContext context, double width) {
+    final compact = width < 680 || ResponsiveLayout.isMobile(context);
+    return ProjectListCardGrid._(
+      compact,
+      SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: compact ? width : 390,
+        mainAxisExtent:
+            (compact ? 158 : 190) + MediaQuery.textScalerOf(context).scale(18),
+        crossAxisSpacing: 14,
+        mainAxisSpacing: 14,
+      ),
+    );
+  }
+}
 
 class ProjectListItemCard extends StatefulWidget {
   final ProjectEntity project;
@@ -19,7 +44,8 @@ class ProjectListItemCard extends StatefulWidget {
   final bool showRestoreActions;
   final bool showStatusActions;
   final ValueChanged<ProjectEntity> onNavigate;
-  final ValueChanged<ProjectEntity> onEdit;
+  final ValueChanged<ProjectEntity>? onEdit;
+  final ProjectFavoriteAction? onFavoriteChanged;
   final ValueChanged<ProjectEntity>? onArchive;
   final ValueChanged<ProjectEntity>? onDelete;
   final ValueChanged<ProjectEntity>? onRestore;
@@ -34,7 +60,8 @@ class ProjectListItemCard extends StatefulWidget {
     required this.showRestoreActions,
     required this.showStatusActions,
     required this.onNavigate,
-    required this.onEdit,
+    this.onEdit,
+    this.onFavoriteChanged,
     required this.onArchive,
     required this.onDelete,
     required this.onRestore,
@@ -47,6 +74,28 @@ class ProjectListItemCard extends StatefulWidget {
 
 class _ProjectListItemCardState extends State<ProjectListItemCard> {
   bool _hovered = false;
+  bool _updatingFavorite = false;
+
+  Future<void> _toggleFavorite() async {
+    final changeFavorite = widget.onFavoriteChanged;
+    if (_updatingFavorite || changeFavorite == null) return;
+
+    setState(() => _updatingFavorite = true);
+    final saved = await changeFavorite(
+      widget.project,
+      !widget.project.isFavorite,
+    );
+    if (!mounted) return;
+    setState(() => _updatingFavorite = false);
+    if (!saved) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        AppToast.build(
+          tone: ToastTone.error,
+          content: const Text('تعذّر تحديث المفضلة. حاول مرة أخرى.'),
+        ),
+      );
+    }
+  }
 
   void _copy(String text, String message) {
     Clipboard.setData(ClipboardData(text: text));
@@ -178,7 +227,16 @@ class _ProjectListItemCardState extends State<ProjectListItemCard> {
                                 ),
                               ),
                               ProjectListItemCardMenu(
-                                onEdit: () => widget.onEdit(widget.project),
+                                onEdit: widget.onEdit == null
+                                    ? null
+                                    : () => widget.onEdit?.call(widget.project),
+                                onToggleFavorite:
+                                    widget.project.archived ||
+                                        widget.onFavoriteChanged == null
+                                    ? null
+                                    : _toggleFavorite,
+                                isFavorite: widget.project.isFavorite,
+                                updatingFavorite: _updatingFavorite,
                                 onArchive:
                                     widget.showArchiveActions &&
                                         widget.onArchive != null
