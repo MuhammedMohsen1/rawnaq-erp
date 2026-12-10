@@ -184,7 +184,7 @@ class AppRouter {
                         child: const ProjectsListPage(
                           title: 'مشاريع التنفيذ',
                           emptyMessage: 'لا توجد مشاريع تنفيذ',
-                          showCreateButton: false,
+                          initialProjectType: ProjectType.execution,
                           showArchiveActions: false,
                           showStatusActions: false,
                         ),
@@ -202,7 +202,7 @@ class AppRouter {
                         child: const ProjectsListPage(
                           title: 'مشاريع التنفيذ',
                           emptyMessage: 'لا توجد مشاريع تنفيذ',
-                          showCreateButton: true,
+                          initialProjectType: ProjectType.execution,
                           showArchiveActions: false,
                           showStatusActions: false,
                         ),
@@ -219,7 +219,7 @@ class AppRouter {
                         child: const ProjectsListPage(
                           title: 'مشاريع التصميم',
                           emptyMessage: 'لا توجد مشاريع تصميم',
-                          showCreateButton: false,
+                          initialProjectType: ProjectType.design,
                           showArchiveActions: false,
                           showStatusActions: false,
                           useDesignStatusLabels: true,
@@ -323,7 +323,7 @@ class AppRouter {
                   ),
                   title: 'مشاريع التصميم',
                   emptyMessage: 'لا توجد مشاريع تصميم',
-                  showCreateButton: false,
+                  initialProjectType: ProjectType.design,
                   showArchiveActions: true,
                   showStatusActions: true,
                   useDesignStatusLabels: true,
@@ -373,14 +373,14 @@ class AppRouter {
                         !user.isSiteEngineer &&
                         !isAdminOrManager;
                     final type = isDesignerOnly
-                        ? ProjectType.design.apiValue
+                        ? ProjectType.design
                         : isAdminOrManager
-                        ? ProjectType.execution.apiValue
+                        ? ProjectType.execution
                         : null;
                     return BlocProvider(
                       create: (context) =>
                           ProjectsBloc(repository: ProjectsRepositoryImpl())
-                            ..add(LoadProjects(type: type)),
+                            ..add(LoadProjects(type: type?.apiValue)),
                       child: ProjectsListPage(
                         key: ValueKey(
                           'projects-${state.uri.queryParameters['refresh'] ?? 'initial'}-${isDesignerOnly
@@ -393,7 +393,7 @@ class AppRouter {
                         emptyMessage: isDesignerOnly
                             ? 'لا توجد مشاريع تصميم'
                             : 'لا توجد مشاريع',
-                        showCreateButton: isAdminOrManager || isSpecialistCombo,
+                        initialProjectType: type,
                         showArchiveActions:
                             !isDesignerOnly && !isSpecialistCombo,
                         showStatusActions:

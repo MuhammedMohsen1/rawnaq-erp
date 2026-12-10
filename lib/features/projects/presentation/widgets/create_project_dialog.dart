@@ -6,13 +6,16 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/widgets/dialog_keyboard_actions.dart';
 import '../../domain/entities/project_entity.dart';
+import '../../domain/enums/project_type.dart';
 import '../bloc/projects_bloc.dart';
 import '../bloc/projects_event.dart';
 import 'package:rawnaq/core/utils/arabic_number_transformer.dart';
 
 /// Multi-step dialog for creating a new project
 class CreateProjectDialog extends StatefulWidget {
-  const CreateProjectDialog({super.key});
+  final ProjectType? initialType;
+
+  const CreateProjectDialog({super.key, this.initialType});
 
   @override
   State<CreateProjectDialog> createState() => _CreateProjectDialogState();
@@ -22,7 +25,7 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
   int _currentStep = 0;
 
   // Project type selection
-  String? _selectedProjectType; // 'DESIGN' or 'EXECUTION'
+  late String? _selectedProjectType = widget.initialType?.apiValue;
 
   // Form fields
   final _formKey = GlobalKey<FormState>();

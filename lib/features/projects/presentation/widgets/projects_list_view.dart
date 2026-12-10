@@ -26,7 +26,6 @@ const Set<ProjectStatus> _pricingPipelineStatuses = {
 class ProjectsListView extends StatelessWidget {
   final String title;
   final String emptyMessage;
-  final bool showCreateButton;
   final bool showArchiveActions;
   final bool showRestoreActions;
   final bool showStatusActions;
@@ -56,7 +55,6 @@ class ProjectsListView extends StatelessWidget {
     super.key,
     required this.title,
     required this.emptyMessage,
-    required this.showCreateButton,
     required this.showArchiveActions,
     required this.showRestoreActions,
     required this.showStatusActions,

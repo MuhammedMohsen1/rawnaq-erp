@@ -32,6 +32,7 @@ class ProjectsListPage extends StatefulWidget {
   final String title;
   final String emptyMessage;
   final bool showCreateButton;
+  final ProjectType? initialProjectType;
   final bool showArchiveActions;
   final bool showRestoreActions;
   final bool showStatusActions;
@@ -44,6 +45,7 @@ class ProjectsListPage extends StatefulWidget {
     this.title = 'المشاريع',
     this.emptyMessage = 'لا توجد مشاريع',
     this.showCreateButton = true,
+    this.initialProjectType,
     this.showArchiveActions = true,
     this.showRestoreActions = false,
     this.showStatusActions = true,
@@ -88,6 +90,10 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
         final authState = context.watch<AuthBloc>().state;
         final isAdmin =
             authState is AuthAuthenticated && authState.user.isAdmin;
+        final canCreate =
+            widget.showCreateButton &&
+            authState is AuthAuthenticated &&
+            authState.user.canCreateProjects;
         return Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
@@ -96,7 +102,6 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
               child: ProjectsListView(
                 title: widget.title,
                 emptyMessage: widget.emptyMessage,
-                showCreateButton: widget.showCreateButton,
                 showArchiveActions: widget.showArchiveActions,
                 showRestoreActions: widget.showRestoreActions,
                 showStatusActions: widget.showStatusActions,
@@ -108,7 +113,7 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
                 onSearchChanged: _onSearchChanged,
                 onClearSearch: _clearSearch,
                 onSelectStatus: _selectStatus,
-                onCreateTap: widget.showCreateButton
+                onCreateTap: canCreate
                     ? () => _showCreateDialog(context)
                     : null,
                 onRetry: () {
@@ -332,7 +337,7 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
       builder: (_) {
         return BlocProvider.value(
           value: bloc,
-          child: const CreateProjectDialog(),
+          child: CreateProjectDialog(initialType: widget.initialProjectType),
         );
       },
     );

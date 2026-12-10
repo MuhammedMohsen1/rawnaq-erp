@@ -137,6 +137,14 @@ class User extends Equatable {
   bool get isEngineer => hasRole('engineer');
   bool get isDesigner => hasRole('designer');
 
+  bool get canCreateProjects =>
+      isAdmin ||
+      isManager ||
+      hasRole('general_manager') ||
+      hasRole('execution_department_manager') ||
+      hasRole('design_department_manager') ||
+      (isDesigner && isSiteEngineer);
+
   /// Returns true if user is any type of engineer that can request installments
   bool get canRequestInstallments =>
       isSiteEngineer || isJuniorEngineer || isSeniorEngineer || isEngineer;
