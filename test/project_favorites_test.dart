@@ -15,6 +15,8 @@ import 'package:rawnaq/features/projects/domain/entities/project_entity.dart';
 import 'package:rawnaq/features/projects/presentation/bloc/projects_bloc.dart';
 import 'package:rawnaq/features/projects/presentation/bloc/projects_state.dart';
 import 'package:rawnaq/features/projects/presentation/pages/projects_list_page.dart';
+import 'package:rawnaq/features/projects/presentation/widgets/edit_project_dialog.dart';
+import 'package:rawnaq/features/projects/presentation/widgets/projects_confirm_action_dialog.dart';
 import 'package:rawnaq/features/projects/presentation/widgets/project_list_item_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -150,9 +152,30 @@ void main() {
       of: designCard,
       matching: find.byTooltip('خيارات المشروع'),
     );
-    await tester.ensureVisible(designMenu);
-    await tester.tap(designMenu);
+    Future<void> openDesignMenu() async {
+      await tester.ensureVisible(designMenu);
+      await tester.tap(designMenu);
+      await tester.pumpAndSettle();
+    }
+
+    await openDesignMenu();
+    await tester.tap(find.text('تعديل'));
     await tester.pumpAndSettle();
+    expect(find.byType(EditProjectDialog), findsOneWidget);
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+
+    for (final action in ['أرشفة المشروع', 'حذف المشروع']) {
+      await openDesignMenu();
+      await tester.tap(find.text(action));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProjectsConfirmActionDialog), findsOneWidget);
+      expect(find.text('تأكيد $action'), findsOneWidget);
+      await tester.tap(find.text('إلغاء'));
+      await tester.pumpAndSettle();
+    }
+
+    await openDesignMenu();
     await tester.tap(find.text('إزالة من المفضلة'));
     await tester.pumpAndSettle();
     expect(removal, {'isFavorite': false});

@@ -7,15 +7,18 @@ import '../../../../core/widgets/dialog_keyboard_actions.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/project_entity.dart';
 import '../../domain/enums/project_status.dart';
-import '../bloc/projects_bloc.dart';
-import '../bloc/projects_event.dart';
 import 'package:rawnaq/core/utils/arabic_number_transformer.dart';
 
 /// Dialog for editing an existing project
 class EditProjectDialog extends StatefulWidget {
   final ProjectEntity project;
+  final ValueChanged<ProjectEntity> onSave;
 
-  const EditProjectDialog({super.key, required this.project});
+  const EditProjectDialog({
+    super.key,
+    required this.project,
+    required this.onSave,
+  });
 
   @override
   State<EditProjectDialog> createState() => _EditProjectDialogState();
@@ -616,8 +619,7 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
       totalPrice: updatedProjectValue,
     );
 
-    // Dispatch update project event
-    context.read<ProjectsBloc>().add(UpdateProject(updatedProject));
+    widget.onSave(updatedProject);
 
     // Close dialog
     Navigator.of(context).pop();

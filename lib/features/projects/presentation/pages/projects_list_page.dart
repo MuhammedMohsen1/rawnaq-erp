@@ -1,4 +1,3 @@
-import 'package:rawnaq/core/widgets/app_toast.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -9,7 +8,6 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
 import '../../../../core/routing/app_router.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../contracts/data/datasources/contracts_api_datasource.dart';
 import '../../domain/entities/project_entity.dart';
 import '../../domain/enums/project_status.dart';
 import '../../domain/enums/project_type.dart';
@@ -17,10 +15,9 @@ import '../bloc/projects_bloc.dart';
 import '../bloc/projects_event.dart';
 import '../bloc/projects_state.dart';
 import '../widgets/create_project_dialog.dart';
-import '../widgets/edit_project_dialog.dart';
+import '../widgets/project_card_dialogs.dart';
 import '../widgets/projects_confirm_action_dialog.dart';
 import '../widgets/projects_list_view.dart';
-import 'package:rawnaq/core/utils/arabic_number_transformer.dart';
 
 const int _pageSize = 12;
 const Set<ProjectStatus> _pricingPipelineStatuses = {
@@ -126,17 +123,32 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
                 pagingController: _pagingController,
                 onFetchPage: _fetchPage,
                 onNavigate: (project) => _navigate(context, project),
-                onEdit: (project) => _showEditDialog(context, project),
+                onEdit: (project) => ProjectCardDialogs.edit(
+                  context,
+                  project,
+                  onSave: (updated) =>
+                      context.read<ProjectsBloc>().add(UpdateProject(updated)),
+                ),
                 onFavoriteChanged: (project, isFavorite) => context
                     .read<ProjectsBloc>()
                     .setProjectFavorite(project.id, isFavorite),
                 onArchive: widget.showArchiveActions && isAdmin
-                    ? (project) =>
-                          _showArchiveDialog(context, project.id, project.name)
+                    ? (project) => ProjectCardDialogs.archive(
+                        context,
+                        project,
+                        onConfirm: () => context.read<ProjectsBloc>().add(
+                          DeleteProject(project.id),
+                        ),
+                      )
                     : null,
                 onDelete: widget.showArchiveActions && isAdmin
-                    ? (project) =>
-                          _showDeleteDialog(context, project.id, project.name)
+                    ? (project) => ProjectCardDialogs.delete(
+                        context,
+                        project,
+                        onConfirm: () => context.read<ProjectsBloc>().add(
+                          DeleteProject(project.id),
+                        ),
+                      )
                     : null,
                 onRestore: widget.showRestoreActions
                     ? (project) =>
@@ -145,7 +157,13 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
                 onMoveToExecution: widget.showStatusActions
                     ? (project) =>
                           project.status == ProjectStatus.pendingSignature
-                          ? _showMoveToExecutionDialog(context, project)
+                          ? ProjectCardDialogs.moveToExecution(
+                              context,
+                              project,
+                              onChanged: () => context.read<ProjectsBloc>().add(
+                                const RefreshProjects(),
+                              ),
+                            )
                           : null
                     : null,
                 onClearFilters: () => _selectStatus(null),
@@ -321,54 +339,6 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
     );
   }
 
-  void _showEditDialog(BuildContext context, ProjectEntity project) {
-    final bloc = context.read<ProjectsBloc>();
-
-    showDialog(
-      context: context,
-      builder: (_) {
-        return BlocProvider.value(
-          value: bloc,
-          child: EditProjectDialog(project: project),
-        );
-      },
-    );
-  }
-
-  void _showArchiveDialog(BuildContext context, String id, String name) {
-    showDialog(
-      context: context,
-      builder: (_) {
-        return ProjectsConfirmActionDialog(
-          icon: Icons.archive_outlined,
-          iconColor: Colors.orange,
-          title: 'تأكيد أرشفة المشروع',
-          message:
-              'هل تريد أرشفة "$name"؟ سيتم إخفاؤه من القوائم النشطة ويمكن استعادته لاحقًا.',
-          confirmLabel: 'أرشفة المشروع',
-          onConfirm: () => context.read<ProjectsBloc>().add(DeleteProject(id)),
-        );
-      },
-    );
-  }
-
-  void _showDeleteDialog(BuildContext context, String id, String name) {
-    showDialog(
-      context: context,
-      builder: (_) {
-        return ProjectsConfirmActionDialog(
-          icon: Icons.delete_outline_rounded,
-          iconColor: Colors.red,
-          title: 'تأكيد حذف المشروع',
-          message:
-              'هل تريد حذف "$name"؟ سيتم نقله إلى المحذوفات وإخفاء المشروع والتسعير المرتبط به من القوائم النشطة.',
-          confirmLabel: 'حذف المشروع',
-          onConfirm: () => context.read<ProjectsBloc>().add(DeleteProject(id)),
-        );
-      },
-    );
-  }
-
   void _showRestoreDialog(BuildContext context, String id, String name) {
     showDialog(
       context: context,
@@ -383,73 +353,5 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
         );
       },
     );
-  }
-
-  void _showMoveToExecutionDialog(BuildContext context, ProjectEntity project) {
-    showDialog(
-      context: context,
-      builder: (_) {
-        return ProjectsConfirmActionDialog(
-          icon: Icons.play_circle_outline_rounded,
-          iconColor: Colors.green,
-          title: 'بدء التنفيذ',
-          message: 'هل تريد نقل "${project.name}" إلى مرحلة التنفيذ؟',
-          confirmLabel: 'بدء التنفيذ',
-          onConfirm: () {
-            _confirmPendingSignatureProject(context, project);
-          },
-        );
-      },
-    );
-  }
-
-  Future<void> _confirmPendingSignatureProject(
-    BuildContext context,
-    ProjectEntity project,
-  ) async {
-    try {
-      if (project.type == ProjectType.design) {
-        if (!context.mounted) return;
-        context.push(AppRoutes.projectDetails(project.id));
-        return;
-      }
-
-      if (project.status == ProjectStatus.pendingSignature) {
-        if (!context.mounted) return;
-        context.push(AppRoutes.pricing(project.id, readOnly: project.archived));
-        return;
-      }
-
-      await ContractsApiDataSource().confirmContract(project.id);
-
-      if (!context.mounted) return;
-
-      context.read<ProjectsBloc>().add(const RefreshProjects());
-      context.push(
-        project.type == ProjectType.design
-            ? AppRoutes.projectDetails(project.id)
-            : AppRoutes.execution(project.id),
-      );
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        AppToast.build(
-          tone: ToastTone.success,
-          content: Text('تم نقل المشروع إلى مرحلة التنفيذ بنجاح.'),
-        ),
-      );
-    } catch (e) {
-      if (!context.mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        AppToast.build(
-          tone: ToastTone.error,
-          content: Text(
-            ArabicNumberTransformer.transform(
-              'فشل نقل المشروع إلى التنفيذ: $e',
-            ),
-          ),
-        ),
-      );
-    }
   }
 }
