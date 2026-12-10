@@ -9,27 +9,11 @@ import 'logout_confirmation_dialog.dart';
 import 'admin_more_menu.dart';
 import 'package:rawnaq/core/utils/arabic_number_transformer.dart';
 
-enum DashboardSection { home, ongoingProjects }
-
 /// Bottom navigation bar for mobile view.
 class AppBottomNavBar extends StatelessWidget {
   final String currentPath;
 
-  /// The active section when the current route is the dashboard.
-  ///
-  /// This is intentionally separate from [currentPath] because both
-  /// the Home and Ongoing Projects sections use AppRoutes.dashboard.
-  final DashboardSection dashboardSection;
-
-  /// Notifies the parent when the dashboard section changes.
-  final ValueChanged<DashboardSection>? onDashboardSectionChanged;
-
-  const AppBottomNavBar({
-    super.key,
-    required this.currentPath,
-    this.dashboardSection = DashboardSection.home,
-    this.onDashboardSectionChanged,
-  });
+  const AppBottomNavBar({super.key, required this.currentPath});
 
   // ---------------------------------------------------------------------------
   // Selected index
@@ -45,7 +29,7 @@ class AppBottomNavBar extends StatelessWidget {
     // -------------------------------------------------------------------------
 
     if (isSiteEngineer) {
-      if (currentPath == AppRoutes.dashboard) {
+      if (currentPath == AppRoutes.siteEngineerOngoingProjects) {
         return 1;
       }
 
@@ -69,8 +53,7 @@ class AppBottomNavBar extends StatelessWidget {
     // -------------------------------------------------------------------------
 
     if (isDesigner) {
-      if (currentPath == AppRoutes.projects ||
-          currentPath == AppRoutes.dashboard) {
+      if (currentPath == AppRoutes.projects) {
         return 0;
       }
 
@@ -146,6 +129,16 @@ class AppBottomNavBar extends StatelessWidget {
         final useSpecialistComboMenu =
             isSiteEngineer && isDesigner && !isAdminOrManager;
 
+        final items = isAdmin
+            ? _buildAdminManagerMenu(context, isSiteEngineer, adminMore: true)
+            : useSiteOnlyMenu
+            ? _buildSiteOnlyMenu(context)
+            : useDesignerMenu
+            ? _buildDesignerMenu(context)
+            : useSpecialistComboMenu
+            ? _buildSpecialistComboMenu(context)
+            : _buildAdminManagerMenu(context, isSiteEngineer);
+
         return Container(
           decoration: BoxDecoration(
             color: AppColors.of(context).sidebarBackground,
@@ -158,22 +151,7 @@ class AppBottomNavBar extends StatelessWidget {
               height: 64,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: isAdmin
-                    ? [
-                        for (final item in _buildAdminManagerMenu(
-                          context,
-                          isSiteEngineer,
-                          adminMore: true,
-                        ))
-                          Expanded(child: item),
-                      ]
-                    : useSiteOnlyMenu
-                    ? _buildSiteOnlyMenu(context)
-                    : useDesignerMenu
-                    ? _buildDesignerMenu(context)
-                    : useSpecialistComboMenu
-                    ? _buildSpecialistComboMenu(context)
-                    : _buildAdminManagerMenu(context, isSiteEngineer),
+                children: [for (final item in items) Expanded(child: item)],
               ),
             ),
           ),
@@ -190,15 +168,23 @@ class AppBottomNavBar extends StatelessWidget {
     return [
       _buildNavItem(
         context: context,
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home,
+        label: 'الرئيسية',
+        path: AppRoutes.dashboard,
+        selected: currentPath == AppRoutes.dashboard,
+        index: 0,
+        isSiteEngineer: false,
+      ),
+      _buildNavItem(
+        context: context,
         icon: Icons.edit_note_outlined,
         activeIcon: Icons.edit_note,
         label: 'التنفيذ',
-        path: AppRoutes.dashboard,
+        path: AppRoutes.siteEngineerOngoingProjects,
+        selected: currentPath == AppRoutes.siteEngineerOngoingProjects,
         index: 1,
         isSiteEngineer: true,
-        onTap: () {
-          _changeDashboardSection(context, DashboardSection.ongoingProjects);
-        },
       ),
 
       _buildNavItem(
@@ -241,10 +227,21 @@ class AppBottomNavBar extends StatelessWidget {
     return [
       _buildNavItem(
         context: context,
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home,
+        label: 'الرئيسية',
+        path: AppRoutes.dashboard,
+        selected: currentPath == AppRoutes.dashboard,
+        index: 0,
+        isSiteEngineer: false,
+      ),
+      _buildNavItem(
+        context: context,
         icon: Icons.design_services_outlined,
         activeIcon: Icons.design_services,
         label: 'التصميم',
         path: AppRoutes.projects,
+        selected: currentPath == AppRoutes.projects,
         index: 0,
         isSiteEngineer: false,
         isDesigner: true,
@@ -284,10 +281,21 @@ class AppBottomNavBar extends StatelessWidget {
     return [
       _buildNavItem(
         context: context,
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home,
+        label: 'الرئيسية',
+        path: AppRoutes.dashboard,
+        selected: currentPath == AppRoutes.dashboard,
+        index: 0,
+        isSiteEngineer: false,
+      ),
+      _buildNavItem(
+        context: context,
         icon: Icons.design_services_outlined,
         activeIcon: Icons.design_services,
         label: 'التصميم',
         path: AppRoutes.projects,
+        selected: currentPath == AppRoutes.projects,
         index: 1,
         isSiteEngineer: false,
         isDesigner: false,
@@ -298,13 +306,11 @@ class AppBottomNavBar extends StatelessWidget {
         icon: Icons.rocket_launch_outlined,
         activeIcon: Icons.rocket_launch,
         label: 'التنفيذ',
-        path: AppRoutes.dashboard,
+        path: AppRoutes.siteEngineerOngoingProjects,
+        selected: currentPath == AppRoutes.siteEngineerOngoingProjects,
         index: 0,
         isSiteEngineer: false,
         isDesigner: false,
-        onTap: () {
-          _changeDashboardSection(context, DashboardSection.ongoingProjects);
-        },
       ),
 
       _buildNavItem(
@@ -369,7 +375,7 @@ class AppBottomNavBar extends StatelessWidget {
         context: context,
         icon: Icons.dashboard_outlined,
         activeIcon: Icons.dashboard,
-        label: 'لوحة القيادة',
+        label: 'الصفحة الرئيسية',
         path: AppRoutes.dashboard,
         selected: adminMore ? path == AppRoutes.dashboard : null,
         index: 0,
@@ -470,14 +476,6 @@ class AppBottomNavBar extends StatelessWidget {
     );
     if (!context.mounted || route == null || route == path) return;
     context.go(route);
-  }
-
-  void _changeDashboardSection(BuildContext context, DashboardSection section) {
-    onDashboardSectionChanged?.call(section);
-
-    if (currentPath != AppRoutes.dashboard) {
-      context.go(AppRoutes.dashboard);
-    }
   }
 
   // ---------------------------------------------------------------------------

@@ -74,6 +74,33 @@ class ProjectsRepositoryImpl implements ProjectsRepository {
     }
   }
 
+  Future<Either<Failure, List<ProjectEntity>>> getFavoriteProjects() async {
+    const limit = 30;
+    final projects = <ProjectEntity>[];
+    try {
+      for (var page = 1; ; page++) {
+        final response = await _dataSource.getProjects(
+          favoritesOnly: true,
+          page: page,
+          limit: limit,
+        );
+        final items = response['projects'] as List<dynamic>;
+        projects.addAll(
+          items
+              .map(
+                (item) => ProjectModel.fromJson(item as Map<String, dynamic>),
+              )
+              .where((project) => project.isFavorite && !project.archived),
+        );
+        final total = (response['total'] as num?)?.toInt() ?? items.length;
+        if (items.isEmpty || page * limit >= total) break;
+      }
+      return Right(projects);
+    } catch (e) {
+      return Left(_attachmentFailure(e));
+    }
+  }
+
   Future<List<ProjectEntity>> _enrichProjectFinancials(
     List<ProjectEntity> projects,
   ) async {
@@ -275,12 +302,14 @@ class ProjectsRepositoryImpl implements ProjectsRepository {
 
   @override
   Future<Either<Failure, ProjectEntity>> updateProject(
-    ProjectEntity project,
-  ) async {
+    ProjectEntity project, {
+    bool? isFavorite,
+  }) async {
     try {
       // Convert entity to API format
       final projectData = <String, dynamic>{
         'name': project.name,
+        if (isFavorite != null) 'isFavorite': isFavorite,
         if (project.status.canEditProjectDates && project.hasStartDate)
           'startDate': project.startDate.toIso8601String(),
         if (project.status.canEditProjectDates && project.hasEndDate)

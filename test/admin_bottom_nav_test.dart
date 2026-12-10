@@ -78,7 +78,7 @@ void main() {
         return;
       }
       expect(more, findsOneWidget);
-      expect(find.text('لوحة القيادة'), findsOneWidget);
+      expect(find.text('الصفحة الرئيسية'), findsOneWidget);
       expect(find.text('المشاريع'), findsOneWidget);
       expect(find.text('مهامي'), findsOneWidget);
       expect(find.text('جدول المهام'), findsOneWidget);

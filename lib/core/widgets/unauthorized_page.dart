@@ -62,7 +62,7 @@ class UnauthorizedPage extends StatelessWidget {
                   context.go(AppRoutes.dashboard);
                 },
                 icon: const Icon(Icons.dashboard),
-                label: const Text('لوحة القيادة'),
+                label: const Text('الصفحة الرئيسية'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.of(context).primary,
                   side: BorderSide(color: AppColors.of(context).primary),

@@ -285,7 +285,7 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
     return projects
         .map(
           (project) =>
-              '${project.id}:${project.name}:${project.status.name}:${project.archived}:${project.clientName ?? ''}:${project.clientNickname ?? ''}:${project.clientContacts.length}:${project.googleMapLink ?? ''}:${project.startDate.toIso8601String()}:${project.endDate.toIso8601String()}:${project.hasStartDate}:${project.hasEndDate}:${project.totalCost}:${project.totalPrice}:${project.totalAmountAfterDeduction}:${project.totalReceived}:${project.totalExpenses}:${project.lastEditAt?.toIso8601String() ?? ''}:${project.teamMembers?.length ?? 0}',
+              '${project.id}:${project.name}:${project.status.name}:${project.archived}:${project.isFavorite}:${project.clientName ?? ''}:${project.clientNickname ?? ''}:${project.clientContacts.length}:${project.googleMapLink ?? ''}:${project.startDate.toIso8601String()}:${project.endDate.toIso8601String()}:${project.hasStartDate}:${project.hasEndDate}:${project.totalCost}:${project.totalPrice}:${project.totalAmountAfterDeduction}:${project.totalReceived}:${project.totalExpenses}:${project.lastEditAt?.toIso8601String() ?? ''}:${project.teamMembers?.length ?? 0}',
         )
         .join('|');
   }
@@ -301,32 +301,7 @@ class _ProjectsListPageState extends State<ProjectsListPage> {
   }
 
   void _navigate(BuildContext context, ProjectEntity project) {
-    if (project.type == ProjectType.design) {
-      context.push(AppRoutes.projectDetails(project.id));
-      return;
-    }
-
-    if (project.status == ProjectStatus.pendingSignature) {
-      context.push(AppRoutes.pricing(project.id, readOnly: project.archived));
-      return;
-    }
-
-    if (project.status == ProjectStatus.underPricing) {
-      context.push(AppRoutes.pricing(project.id, readOnly: project.archived));
-      return;
-    }
-
-    if (project.status == ProjectStatus.execution ||
-        project.status == ProjectStatus.completed) {
-      if (project.archived) {
-        context.push(AppRoutes.projectDetails(project.id));
-      } else {
-        context.push(AppRoutes.execution(project.id));
-      }
-      return;
-    }
-
-    context.push(AppRoutes.projectDetails(project.id));
+    context.push(AppRoutes.projectWorkspace(project));
   }
 
   void _showCreateDialog(BuildContext context) {

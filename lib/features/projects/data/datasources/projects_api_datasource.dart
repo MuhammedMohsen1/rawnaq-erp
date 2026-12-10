@@ -19,6 +19,7 @@ class ProjectsApiDataSource {
     String? search,
     bool archived = false,
     bool assignedToMe = false,
+    bool favoritesOnly = false,
     int? page,
     int? limit,
   }) async {
@@ -34,6 +35,7 @@ class ProjectsApiDataSource {
     if (search != null && search.isNotEmpty) queryParams['search'] = search;
     if (archived) queryParams['archived'] = 'true';
     if (assignedToMe) queryParams['assignedToMe'] = 'true';
+    if (favoritesOnly) queryParams['favoritesOnly'] = 'true';
     if (page != null) queryParams['page'] = page;
     if (limit != null) queryParams['limit'] = limit;
 

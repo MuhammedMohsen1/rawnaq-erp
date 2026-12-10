@@ -404,7 +404,10 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
       final currentState = state as ProjectsLoaded;
       emit(ProjectsOperationInProgress(currentState));
 
-      final result = await _repository.updateProject(event.project);
+      final result = await _repository.updateProject(
+        event.project,
+        isFavorite: event.isFavorite,
+      );
 
       result.fold(
         (failure) {

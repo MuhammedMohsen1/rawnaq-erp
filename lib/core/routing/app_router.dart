@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../../features/dashboard/presentation/pages/home_page.dart';
+import '../../features/projects/domain/entities/project_entity.dart';
 import '../../features/projects/presentation/pages/projects_list_page.dart';
 import '../../features/projects/presentation/bloc/projects_bloc.dart';
 import '../../features/projects/presentation/bloc/projects_event.dart';
@@ -37,6 +39,7 @@ class AppRoutes {
   static const String login = '/login';
   static const String resetPassword = '/reset-password';
   static const String dashboard = '/dashboard';
+  static const String dashboardOverview = '/dashboard/overview';
   static const String unauthorized = '/unauthorized';
 
   // Projects
@@ -46,6 +49,21 @@ class AppRoutes {
   static const String siteEngineerOngoingProjects = '/projects/site-engineer';
   static const String archivedProjects = '/projects/archived';
   static const String completedProjects = '/projects/completed';
+
+  static String projectWorkspace(ProjectEntity project) {
+    if (project.type == ProjectType.design) {
+      return projectDetails(project.id);
+    }
+    return switch (project.status) {
+      ProjectStatus.pendingSignature || ProjectStatus.underPricing => pricing(
+        project.id,
+        readOnly: project.archived,
+      ),
+      ProjectStatus.execution || ProjectStatus.completed =>
+        project.archived ? projectDetails(project.id) : execution(project.id),
+      _ => projectDetails(project.id),
+    };
+  }
 
   // Gantt Chart
   static const String gantt = '/gantt';
@@ -154,94 +172,43 @@ class AppRouter {
       ShellRoute(
         builder: (context, state, child) => MainLayout(child: child),
         routes: [
-          // Dashboard
           GoRoute(
             path: AppRoutes.dashboard,
-            pageBuilder: (context, state) {
-              return FadePageTransition(
-                key: state.pageKey,
-                child: BlocBuilder<AuthBloc, AuthState>(
-                  builder: (context, authState) {
-                    final user = authState is AuthAuthenticated
-                        ? authState.user
-                        : null;
-                    final isAdminOrManager =
-                        user != null && (user.isAdmin || user.isManager);
-                    final isSpecialistCombo =
-                        user != null && user.isSiteEngineer && user.isDesigner;
-                    if (user != null &&
-                        user.isSiteEngineer &&
-                        !user.isDesigner &&
-                        !isAdminOrManager) {
-                      return BlocProvider(
-                        create: (context) =>
-                            ProjectsBloc(repository: ProjectsRepositoryImpl())
-                              ..add(
-                                LoadProjects(
-                                  type: ProjectType.execution.apiValue,
-                                ),
-                              ),
-                        child: const ProjectsListPage(
-                          title: 'مشاريع التنفيذ',
-                          emptyMessage: 'لا توجد مشاريع تنفيذ',
-                          initialProjectType: ProjectType.execution,
-                          showArchiveActions: false,
-                          showStatusActions: false,
-                        ),
-                      );
-                    }
-                    if (isSpecialistCombo) {
-                      return BlocProvider(
-                        create: (context) =>
-                            ProjectsBloc(repository: ProjectsRepositoryImpl())
-                              ..add(
-                                LoadProjects(
-                                  type: ProjectType.execution.apiValue,
-                                ),
-                              ),
-                        child: const ProjectsListPage(
-                          title: 'مشاريع التنفيذ',
-                          emptyMessage: 'لا توجد مشاريع تنفيذ',
-                          initialProjectType: ProjectType.execution,
-                          showArchiveActions: false,
-                          showStatusActions: false,
-                        ),
-                      );
-                    }
-                    if (user != null &&
-                        user.isDesigner &&
-                        !user.isSiteEngineer &&
-                        !isAdminOrManager) {
-                      return BlocProvider(
-                        create: (context) => ProjectsBloc(
-                          repository: ProjectsRepositoryImpl(),
-                        )..add(LoadProjects(type: ProjectType.design.apiValue)),
-                        child: const ProjectsListPage(
-                          title: 'مشاريع التصميم',
-                          emptyMessage: 'لا توجد مشاريع تصميم',
-                          initialProjectType: ProjectType.design,
-                          showArchiveActions: false,
-                          showStatusActions: false,
-                          useDesignStatusLabels: true,
-                        ),
-                      );
-                    }
-                    if (user != null && (!user.isAdmin || isSpecialistCombo)) {
-                      return BlocProvider(
-                        create: (context) =>
-                            ProjectsBloc(repository: ProjectsRepositoryImpl())
-                              ..add(const LoadProjects()),
-                        child: const ProjectsListPage(
-                          title: 'المشاريع',
-                          emptyMessage: 'لا توجد مشاريع',
-                        ),
-                      );
-                    }
-                    return const DashboardPage();
-                  },
-                ),
-              );
+            pageBuilder: (context, state) =>
+                FadePageTransition(key: state.pageKey, child: const HomePage()),
+          ),
+
+          GoRoute(
+            path: AppRoutes.dashboardOverview,
+            redirect: (context, state) {
+              final auth = context.read<AuthBloc>().state;
+              return auth is AuthAuthenticated && auth.user.isAdmin
+                  ? null
+                  : AppRoutes.dashboard;
             },
+            pageBuilder: (context, state) => FadePageTransition(
+              key: state.pageKey,
+              child: const DashboardPage(),
+            ),
+          ),
+
+          GoRoute(
+            path: AppRoutes.siteEngineerOngoingProjects,
+            pageBuilder: (context, state) => FadePageTransition(
+              key: state.pageKey,
+              child: BlocProvider(
+                create: (context) =>
+                    ProjectsBloc(repository: ProjectsRepositoryImpl())
+                      ..add(LoadProjects(type: ProjectType.execution.apiValue)),
+                child: const ProjectsListPage(
+                  title: 'مشاريع التنفيذ',
+                  emptyMessage: 'لا توجد مشاريع تنفيذ',
+                  initialProjectType: ProjectType.execution,
+                  showArchiveActions: false,
+                  showStatusActions: false,
+                ),
+              ),
+            ),
           ),
 
           // Project Details (must come before /projects to avoid route conflict)
@@ -372,15 +339,13 @@ class AppRouter {
                         user.isDesigner &&
                         !user.isSiteEngineer &&
                         !isAdminOrManager;
-                    final type = isDesignerOnly
+                    final type = isDesignerOnly || isSpecialistCombo
                         ? ProjectType.design
-                        : isAdminOrManager
-                        ? ProjectType.execution
-                        : null;
+                        : ProjectType.execution;
                     return BlocProvider(
                       create: (context) =>
                           ProjectsBloc(repository: ProjectsRepositoryImpl())
-                            ..add(LoadProjects(type: type?.apiValue)),
+                            ..add(LoadProjects(type: type.apiValue)),
                       child: ProjectsListPage(
                         key: ValueKey(
                           'projects-${state.uri.queryParameters['refresh'] ?? 'initial'}-${isDesignerOnly
@@ -389,8 +354,10 @@ class AppRouter {
                               ? 'combo'
                               : 'all'}',
                         ),
-                        title: isDesignerOnly ? 'مشاريع التصميم' : 'المشاريع',
-                        emptyMessage: isDesignerOnly
+                        title: isDesignerOnly || isSpecialistCombo
+                            ? 'مشاريع التصميم'
+                            : 'مشاريع التنفيذ',
+                        emptyMessage: isDesignerOnly || isSpecialistCombo
                             ? 'لا توجد مشاريع تصميم'
                             : 'لا توجد مشاريع',
                         initialProjectType: type,
@@ -398,7 +365,8 @@ class AppRouter {
                             !isDesignerOnly && !isSpecialistCombo,
                         showStatusActions:
                             !isDesignerOnly && !isSpecialistCombo,
-                        useDesignStatusLabels: isDesignerOnly,
+                        useDesignStatusLabels:
+                            isDesignerOnly || isSpecialistCombo,
                       ),
                     );
                   },

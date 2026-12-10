@@ -84,6 +84,7 @@ class ProjectEntity extends Equatable {
   final DateTime? lastEditAt;
   final int? itemsCount;
   final bool archived;
+  final bool isFavorite;
   final List<ProjectInstallment> installments;
 
   const ProjectEntity({
@@ -116,6 +117,7 @@ class ProjectEntity extends Equatable {
     this.lastEditAt,
     this.itemsCount,
     this.archived = false,
+    this.isFavorite = false,
     this.installments = const [],
   });
   get deliveryInDays =>
@@ -155,6 +157,7 @@ class ProjectEntity extends Equatable {
     lastEditAt,
     itemsCount,
     archived,
+    isFavorite,
     installments,
   ];
 
@@ -189,6 +192,7 @@ class ProjectEntity extends Equatable {
     DateTime? lastEditAt,
     int? itemsCount,
     bool? archived,
+    bool? isFavorite,
     List<ProjectInstallment>? installments,
   }) {
     return ProjectEntity(
@@ -222,6 +226,7 @@ class ProjectEntity extends Equatable {
       lastEditAt: lastEditAt ?? this.lastEditAt,
       itemsCount: itemsCount ?? this.itemsCount,
       archived: archived ?? this.archived,
+      isFavorite: isFavorite ?? this.isFavorite,
       installments: installments ?? this.installments,
     );
   }

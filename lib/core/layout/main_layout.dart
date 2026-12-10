@@ -112,22 +112,10 @@ class MainLayout extends StatelessWidget {
     String? pricingTitle,
     BuildContext context,
   ) {
-    if (currentPath == AppRoutes.dashboard) {
-      final authState = context.read<AuthBloc>().state;
-      if (authState is AuthAuthenticated &&
-          authState.user.isSiteEngineer &&
-          !authState.user.isAdmin &&
-          !authState.user.isManager) {
-        return 'مشاريع التنفيذ';
-      }
-      if (authState is AuthAuthenticated &&
-          authState.user.isDesigner &&
-          !authState.user.isSiteEngineer &&
-          !authState.user.isAdmin &&
-          !authState.user.isManager) {
-        return 'مشاريع التصميم';
-      }
-      return 'نظرة عامة';
+    if (currentPath == AppRoutes.dashboard) return 'الصفحة الرئيسية';
+    if (currentPath == AppRoutes.dashboardOverview) return 'نظرة عامة';
+    if (currentPath == AppRoutes.siteEngineerOngoingProjects) {
+      return 'مشاريع التنفيذ';
     }
     if (currentPath == AppRoutes.projects) {
       final authState = context.read<AuthBloc>().state;
@@ -148,7 +136,9 @@ class MainLayout extends StatelessWidget {
     if (currentPath == AppRoutes.notifications) return 'الإشعارات';
     if (currentPath == AppRoutes.reminders) return 'التذكيرات';
     if (currentPath == AppRoutes.adminUsers) return 'إدارة المستخدمين';
-    if (currentPath == AppRoutes.subscriptions) return 'إدارة الشركات والاشتراكات';
+    if (currentPath == AppRoutes.subscriptions) {
+      return 'إدارة الشركات والاشتراكات';
+    }
     if (currentPath == AppRoutes.tenantRequests) return 'طلبات إنشاء الحساب';
     if (currentPath == AppRoutes.recentlyDeleted) return 'المحذوفات';
     if (currentPath == AppRoutes.financial) return 'المالية';
@@ -178,6 +168,7 @@ class MainLayout extends StatelessWidget {
         currentPath != AppRoutes.archivedProjects &&
         currentPath != AppRoutes.completedProjects &&
         currentPath != AppRoutes.siteEngineerPricingProjects &&
+        currentPath != AppRoutes.siteEngineerOngoingProjects &&
         currentPath != AppRoutes.adminUsers &&
         currentPath != AppRoutes.recentlyDeleted &&
         currentPath != AppRoutes.gantt &&
@@ -302,10 +293,19 @@ class _SidebarState extends State<_Sidebar> {
                   children: [
                     _buildCollapsedNavItem(
                       context: context,
-                      icon: Icons.dashboard_outlined,
-                      activeIcon: Icons.dashboard,
+                      icon: Icons.home_outlined,
+                      activeIcon: Icons.home,
                       path: AppRoutes.dashboard,
                       isActive: widget.currentPath == AppRoutes.dashboard,
+                    ),
+                    _buildCollapsedNavItem(
+                      context: context,
+                      icon: Icons.dashboard_outlined,
+                      activeIcon: Icons.dashboard,
+                      path: AppRoutes.siteEngineerOngoingProjects,
+                      isActive:
+                          widget.currentPath ==
+                          AppRoutes.siteEngineerOngoingProjects,
                     ),
                     _buildCollapsedNavItem(
                       context: context,
@@ -340,17 +340,17 @@ class _SidebarState extends State<_Sidebar> {
                   children: [
                     _buildCollapsedNavItem(
                       context: context,
+                      icon: Icons.home_outlined,
+                      activeIcon: Icons.home,
+                      path: AppRoutes.dashboard,
+                      isActive: widget.currentPath == AppRoutes.dashboard,
+                    ),
+                    _buildCollapsedNavItem(
+                      context: context,
                       icon: Icons.design_services_outlined,
                       activeIcon: Icons.design_services,
                       path: AppRoutes.projects,
                       isActive: widget.currentPath == AppRoutes.projects,
-                    ),
-                    _buildCollapsedNavItem(
-                      context: context,
-                      icon: Icons.rocket_launch_outlined,
-                      activeIcon: Icons.rocket_launch,
-                      path: AppRoutes.dashboard,
-                      isActive: widget.currentPath == AppRoutes.dashboard,
                     ),
                     _buildCollapsedNavItem(
                       context: context,
@@ -373,6 +373,13 @@ class _SidebarState extends State<_Sidebar> {
                   children: [
                     _buildCollapsedNavItem(
                       context: context,
+                      icon: Icons.home_outlined,
+                      activeIcon: Icons.home,
+                      path: AppRoutes.dashboard,
+                      isActive: widget.currentPath == AppRoutes.dashboard,
+                    ),
+                    _buildCollapsedNavItem(
+                      context: context,
                       icon: Icons.design_services_outlined,
                       activeIcon: Icons.design_services,
                       path: AppRoutes.projects,
@@ -382,8 +389,10 @@ class _SidebarState extends State<_Sidebar> {
                       context: context,
                       icon: Icons.rocket_launch_outlined,
                       activeIcon: Icons.rocket_launch,
-                      path: AppRoutes.dashboard,
-                      isActive: widget.currentPath == AppRoutes.dashboard,
+                      path: AppRoutes.siteEngineerOngoingProjects,
+                      isActive:
+                          widget.currentPath ==
+                          AppRoutes.siteEngineerOngoingProjects,
                     ),
                     _buildCollapsedNavItem(
                       context: context,
@@ -640,11 +649,21 @@ class _SidebarState extends State<_Sidebar> {
                   children: [
                     _buildNavItem(
                       context: context,
+                      icon: Icons.home_outlined,
+                      activeIcon: Icons.home,
+                      label: 'الصفحة الرئيسية',
+                      path: AppRoutes.dashboard,
+                      isActive: widget.currentPath == AppRoutes.dashboard,
+                    ),
+                    _buildNavItem(
+                      context: context,
                       icon: Icons.dashboard_outlined,
                       activeIcon: Icons.dashboard,
                       label: 'مشاريع التنفيذ',
-                      path: AppRoutes.dashboard,
-                      isActive: widget.currentPath == AppRoutes.dashboard,
+                      path: AppRoutes.siteEngineerOngoingProjects,
+                      isActive:
+                          widget.currentPath ==
+                          AppRoutes.siteEngineerOngoingProjects,
                     ),
                     _buildNavItem(
                       context: context,
@@ -694,6 +713,14 @@ class _SidebarState extends State<_Sidebar> {
                   children: [
                     _buildNavItem(
                       context: context,
+                      icon: Icons.home_outlined,
+                      activeIcon: Icons.home,
+                      label: 'الصفحة الرئيسية',
+                      path: AppRoutes.dashboard,
+                      isActive: widget.currentPath == AppRoutes.dashboard,
+                    ),
+                    _buildNavItem(
+                      context: context,
                       icon: Icons.design_services_outlined,
                       activeIcon: Icons.design_services,
                       label: 'مشاريع التصميم',
@@ -723,6 +750,14 @@ class _SidebarState extends State<_Sidebar> {
                   children: [
                     _buildNavItem(
                       context: context,
+                      icon: Icons.home_outlined,
+                      activeIcon: Icons.home,
+                      label: 'الصفحة الرئيسية',
+                      path: AppRoutes.dashboard,
+                      isActive: widget.currentPath == AppRoutes.dashboard,
+                    ),
+                    _buildNavItem(
+                      context: context,
                       icon: Icons.design_services_outlined,
                       activeIcon: Icons.design_services,
                       label: 'مشاريع التصميم',
@@ -734,8 +769,10 @@ class _SidebarState extends State<_Sidebar> {
                       icon: Icons.rocket_launch_outlined,
                       activeIcon: Icons.rocket_launch,
                       label: 'مشاريع التنفيذ',
-                      path: AppRoutes.dashboard,
-                      isActive: widget.currentPath == AppRoutes.dashboard,
+                      path: AppRoutes.siteEngineerOngoingProjects,
+                      isActive:
+                          widget.currentPath ==
+                          AppRoutes.siteEngineerOngoingProjects,
                     ),
                     _buildNavItem(
                       context: context,
@@ -781,7 +818,7 @@ class _SidebarState extends State<_Sidebar> {
                       context: context,
                       icon: Icons.dashboard_outlined,
                       activeIcon: Icons.dashboard,
-                      label: 'لوحة التحكم',
+                      label: 'الصفحة الرئيسية',
                       path: AppRoutes.dashboard,
                       isActive: widget.currentPath == AppRoutes.dashboard,
                     ),
@@ -1124,7 +1161,8 @@ class _SidebarState extends State<_Sidebar> {
   }
 
   String _getNavItemLabel(String path) {
-    if (path == AppRoutes.dashboard) return 'لوحة التحكم';
+    if (path == AppRoutes.dashboard) return 'الصفحة الرئيسية';
+    if (path == AppRoutes.siteEngineerOngoingProjects) return 'مشاريع التنفيذ';
     if (path == AppRoutes.projects) return 'مشاريع التنفيذ';
     if (path == AppRoutes.designProjects) return 'مشاريع التصميم';
     if (path == AppRoutes.archivedProjects) return 'الأرشيف';

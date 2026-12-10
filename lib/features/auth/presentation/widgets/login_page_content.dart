@@ -193,7 +193,7 @@ class _LoginWelcome extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'سجل دخولك للوصول إلى لوحة التحكم',
+          'سجل دخولك للوصول إلى الصفحة الرئيسية',
           style: AppTextStyles.of(
             context,
           ).bodyMedium.copyWith(color: AppColors.of(context).textSecondary),

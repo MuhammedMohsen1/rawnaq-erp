@@ -54,6 +54,7 @@ class ProjectModel extends ProjectEntity {
     super.lastEditAt,
     super.itemsCount,
     super.archived,
+    super.isFavorite,
     super.installments,
   });
 
@@ -157,6 +158,7 @@ class ProjectModel extends ProjectEntity {
           : null,
       itemsCount: json['itemsCount'] as int?,
       archived: json['archived'] as bool? ?? json['deletedAt'] != null,
+      isFavorite: json['isFavorite'] == true,
       installments: installments,
     );
   }
@@ -197,6 +199,7 @@ class ProjectModel extends ProjectEntity {
       'updatedAt': updatedAt?.toIso8601String(),
       'lastEditAt': lastEditAt?.toIso8601String(),
       'archived': archived,
+      'isFavorite': isFavorite,
       'installments': installments
           .map(
             (item) => {
@@ -243,6 +246,7 @@ class ProjectModel extends ProjectEntity {
       lastEditAt: entity.lastEditAt,
       itemsCount: entity.itemsCount,
       archived: entity.archived,
+      isFavorite: entity.isFavorite,
       installments: entity.installments,
     );
   }
@@ -279,6 +283,7 @@ class ProjectModel extends ProjectEntity {
       lastEditAt: lastEditAt,
       itemsCount: itemsCount,
       archived: archived,
+      isFavorite: isFavorite,
       installments: installments,
     );
   }

@@ -9,6 +9,7 @@ import '../../domain/entities/project_entity.dart';
 import '../../domain/enums/project_status.dart';
 import '../bloc/projects_bloc.dart';
 import '../bloc/projects_event.dart';
+import '../bloc/projects_state.dart';
 import 'package:rawnaq/core/utils/arabic_number_transformer.dart';
 
 /// Dialog for editing an existing project
@@ -23,6 +24,9 @@ class EditProjectDialog extends StatefulWidget {
 
 class _EditProjectDialogState extends State<EditProjectDialog> {
   final _formKey = GlobalKey<FormState>();
+  late bool _isFavorite = widget.project.isFavorite;
+  bool _savingFavorite = false;
+  bool _favoriteSaveFailed = false;
   final _nameController = TextEditingController();
   final _clientNameController = TextEditingController();
   final _clientNicknameController = TextEditingController();
@@ -109,36 +113,61 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
         authState.user.isAdmin &&
         widget.project.type.name.toUpperCase() == 'DESIGN';
 
-    return DialogKeyboardActions(
-      onSubmit: _handleSave,
-      onClose: () => Navigator.of(context).pop(),
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(24),
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 600),
-          decoration: BoxDecoration(
-            color: AppColors.of(context).cardBackground,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.of(context).border, width: 1),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Header
-              _buildHeader(),
+    return BlocListener<ProjectsBloc, ProjectsState>(
+      listenWhen: (_, next) =>
+          _savingFavorite &&
+          (next is ProjectsError ||
+              (next is ProjectUpdated && next.project.id == widget.project.id)),
+      listener: (context, state) {
+        if (state is ProjectUpdated) {
+          Navigator.of(context).pop();
+        } else {
+          setState(() {
+            _savingFavorite = false;
+            _favoriteSaveFailed = true;
+          });
+        }
+      },
+      child: DialogKeyboardActions(
+        onSubmit: _handleSave,
+        onClose: () => Navigator.of(context).pop(),
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(24),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 600),
+            decoration: BoxDecoration(
+              color: AppColors.of(context).cardBackground,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.of(context).border, width: 1),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header
+                _buildHeader(),
 
-              // Content
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
-                  child: _buildForm(canEditProjectValue: canEditProjectValue),
+                // Content
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: _buildForm(canEditProjectValue: canEditProjectValue),
+                  ),
                 ),
-              ),
 
-              // Footer with action buttons
-              _buildFooter(),
-            ],
+                if (_favoriteSaveFailed)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      'تعذّر حفظ التعديلات. حاول مرة أخرى.',
+                      style: AppTextStyles.of(
+                        context,
+                      ).bodySmall.copyWith(color: AppColors.of(context).error),
+                    ),
+                  ),
+                _buildFooter(),
+              ],
+            ),
           ),
         ),
       ),
@@ -232,6 +261,25 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
             ),
           ],
           const SizedBox(height: 24),
+
+          if (!widget.project.archived) ...[
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: Icon(
+                _isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
+                color: _isFavorite
+                    ? AppColors.of(context).warning
+                    : AppColors.of(context).textSecondary,
+              ),
+              title: const Text('إضافة إلى المفضلة'),
+              subtitle: const Text('يظهر المشروع في صفحتك الرئيسية'),
+              value: _isFavorite,
+              onChanged: _savingFavorite
+                  ? null
+                  : (value) => setState(() => _isFavorite = value),
+            ),
+            const SizedBox(height: 16),
+          ],
 
           // Client Information Section
           Text(
@@ -566,7 +614,7 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
           ),
           const SizedBox(width: 16),
           ElevatedButton(
-            onPressed: _handleSave,
+            onPressed: _savingFavorite ? null : _handleSave,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.of(context).primary,
               foregroundColor: AppColors.of(context).scaffoldBackground,
@@ -586,7 +634,7 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
   }
 
   void _handleSave() {
-    if (!_formKey.currentState!.validate()) {
+    if (_savingFavorite || !_formKey.currentState!.validate()) {
       return;
     }
 
@@ -616,11 +664,20 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
       totalPrice: updatedProjectValue,
     );
 
-    // Dispatch update project event
-    context.read<ProjectsBloc>().add(UpdateProject(updatedProject));
-
-    // Close dialog
-    Navigator.of(context).pop();
+    final favoriteChanged = _isFavorite != widget.project.isFavorite;
+    if (favoriteChanged) {
+      setState(() {
+        _savingFavorite = true;
+        _favoriteSaveFailed = false;
+      });
+    }
+    context.read<ProjectsBloc>().add(
+      UpdateProject(
+        updatedProject,
+        isFavorite: favoriteChanged ? _isFavorite : null,
+      ),
+    );
+    if (!favoriteChanged) Navigator.of(context).pop();
   }
 
   void _syncPrimaryContactName(String value) {
