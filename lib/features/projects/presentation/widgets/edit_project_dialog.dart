@@ -29,6 +29,7 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
   final _nameController = TextEditingController();
   final _clientNameController = TextEditingController();
   final _clientNicknameController = TextEditingController();
+  String _clientGender = '';
   String _previousClientName = '';
   final _googleMapLinkController = TextEditingController();
   final _projectValueController = TextEditingController();
@@ -47,6 +48,7 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
     _clientNameController.text = widget.project.clientName ?? '';
     _clientNicknameController.text = widget.project.clientNickname ?? '';
     _previousClientName = _clientNameController.text.trim();
+    _clientGender = widget.project.clientGender ?? '';
     _googleMapLinkController.text = widget.project.googleMapLink ?? '';
     if (widget.project.type.name.toUpperCase() == 'DESIGN') {
       _projectValueController.text = widget.project.totalPrice.toStringAsFixed(
@@ -260,6 +262,22 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
             label: 'لقب العميل (اختياري)',
             hint: 'مثال: أم علي',
             icon: Icons.badge_outlined,
+          ),
+          const SizedBox(height: 16),
+
+          DropdownButtonFormField<String>(
+            initialValue: _clientGender,
+            decoration: const InputDecoration(
+              labelText: 'جنس العميل',
+              prefixIcon: Icon(Icons.person_outline),
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(value: '', child: Text('غير محدد')),
+              DropdownMenuItem(value: 'MALE', child: Text('ذكر')),
+              DropdownMenuItem(value: 'FEMALE', child: Text('أنثى')),
+            ],
+            onChanged: (value) => setState(() => _clientGender = value ?? ''),
           ),
           const SizedBox(height: 16),
 
@@ -611,6 +629,8 @@ class _EditProjectDialogState extends State<EditProjectDialog> {
       hasStartDate: _startDate != null,
       clientName: _clientNameController.text.trim(),
       clientNickname: _clientNicknameController.text.trim(),
+      clientGender: _clientGender,
+      clearClientGender: _clientGender.isEmpty,
       clientPhone: contacts.isEmpty ? '' : contacts.first.phone,
       clientContacts: contacts,
       googleMapLink: _googleMapLinkController.text.trim(),

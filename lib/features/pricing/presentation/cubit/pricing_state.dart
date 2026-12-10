@@ -24,6 +24,7 @@ class PricingLoaded extends PricingState {
   final PricingVersionModel pricingVersion;
   final String? projectName;
   final String? clientName;
+  final String? clientGender;
   final Map<String, bool> itemExpandedStates;
   final Map<String, Map<String, bool>> subItemExpandedStates;
   final Map<String, double> subItemProfitMargins;
@@ -34,6 +35,7 @@ class PricingLoaded extends PricingState {
     required this.pricingVersion,
     this.projectName,
     this.clientName,
+    this.clientGender,
     required this.itemExpandedStates,
     required this.subItemExpandedStates,
     required this.subItemProfitMargins,
@@ -46,6 +48,7 @@ class PricingLoaded extends PricingState {
     pricingVersion,
     projectName,
     clientName,
+    clientGender,
     itemExpandedStates,
     subItemExpandedStates,
     subItemProfitMargins,
@@ -68,6 +71,7 @@ class PricingLoaded extends PricingState {
       pricingVersion: pricingVersion ?? this.pricingVersion,
       projectName: projectName ?? this.projectName,
       clientName: clientName ?? this.clientName,
+      clientGender: clientGender,
       itemExpandedStates: itemExpandedStates ?? this.itemExpandedStates,
       subItemExpandedStates:
           subItemExpandedStates ?? this.subItemExpandedStates,

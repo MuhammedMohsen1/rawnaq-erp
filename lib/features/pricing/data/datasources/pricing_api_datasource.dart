@@ -51,6 +51,7 @@ class PricingApiDataSource {
     return {
       'name': data['name'] as String?,
       'clientName': data['clientName'] as String?,
+      'clientGender': data['clientGender'] as String?,
     };
   }
 

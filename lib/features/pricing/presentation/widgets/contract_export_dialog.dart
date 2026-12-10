@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/utils/client_title.dart';
 import 'package:rawnaq/core/widgets/app_toast.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -43,6 +44,7 @@ class _ContractExportDialogState extends State<ContractExportDialog> {
   String? _existingCivilId;
   String? _existingProjectAddress;
   String? _clientName;
+  String? _clientGender;
   String _projectType = 'EXECUTION';
   bool _isLoadingProject = true;
 
@@ -150,6 +152,7 @@ class _ContractExportDialogState extends State<ContractExportDialog> {
           _existingCivilId = defaults['civilId'] as String?;
           _existingProjectAddress = defaults['projectAddress'] as String?;
           _clientName = defaults['clientName'] as String?;
+          _clientGender = defaults['clientGender'] as String?;
           _projectType = projectType;
           _civilIdController.text = _existingCivilId ?? '';
           _projectAddressController.text = _existingProjectAddress ?? '';
@@ -187,6 +190,7 @@ class _ContractExportDialogState extends State<ContractExportDialog> {
           _existingCivilId = project['clientCivilId'] as String?;
           _existingProjectAddress = project['projectAddress'] as String?;
           _clientName = project['clientName'] as String?;
+          _clientGender = project['clientGender'] as String?;
           _projectType = projectType;
           _civilIdController.text = _existingCivilId ?? '';
           _projectAddressController.text = _existingProjectAddress ?? '';
@@ -585,8 +589,13 @@ class _ContractExportDialogState extends State<ContractExportDialog> {
           .replaceAll(RegExp(r'[\\/:*?"<>|]'), ' ')
           .replaceAll(RegExp(r'\s+'), ' ')
           .trim();
+      final addressedClient = formatClientName(
+        safeClientName.isEmpty ? 'العميل' : safeClientName,
+        _clientGender ?? 'MALE',
+        addressed: true,
+      );
       final fileName =
-          '$filePrefix للسيد ${safeClientName.isEmpty ? 'العميل' : safeClientName} - ${safeProjectName.isEmpty ? 'المشروع' : safeProjectName}.pdf';
+          '$filePrefix $addressedClient - ${safeProjectName.isEmpty ? 'المشروع' : safeProjectName}.pdf';
 
       if (mounted) {
         File savedFile;

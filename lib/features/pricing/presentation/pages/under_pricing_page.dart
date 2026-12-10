@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/utils/client_title.dart';
 import 'package:rawnaq/core/widgets/app_toast.dart';
 import 'dart:io';
 import 'dart:convert';
@@ -1140,10 +1141,13 @@ class _UnderPricingContentState extends State<_UnderPricingContent> {
 
   String _buildPricingPdfFileName(PricingLoaded state) {
     final projectName = _sanitizeFileNamePart(state.projectName, 'المشروع');
-    final clientName = _sanitizeFileNamePart(state.clientName, 'العميل');
+    final clientName = _sanitizeFileNamePart(
+      formatClientName(state.clientName, state.clientGender, addressed: true),
+      'العميل',
+    );
     final dateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-    return 'عرض سعر $projectName -$clientName - $dateStr.pdf';
+    return 'عرض سعر $projectName - $clientName - $dateStr.pdf';
   }
 
   String _buildPricingExportBaseName(PricingLoaded state) {

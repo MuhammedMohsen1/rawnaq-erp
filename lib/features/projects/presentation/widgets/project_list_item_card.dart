@@ -122,8 +122,8 @@ class _ProjectListItemCardState extends State<ProjectListItemCard> {
     final receivedProgress = projectTotalPrice > 0
         ? (widget.project.totalExpenses / projectTotalPrice).clamp(0.0, 1.0)
         : null;
-    final clientName = widget.project.clientName?.trim();
-    final title = clientName == null || clientName.isEmpty ? '—' : clientName;
+    final clientName = widget.project.titledClientName;
+    final title = clientName.isEmpty ? '—' : clientName;
     final nickname = widget.project.clientNickname?.trim() ?? '';
     final compact = widget.compact;
     final borderRadius = compact ? 14.0 : 18.0;
@@ -317,57 +317,54 @@ _StatusMeta _metaOf(
   DateTime? lastEditAt,
   ProjectType projectType,
 ) {
-  final daysSinceEdit = lastEditAt != null
-      ? DateTime.now().difference(lastEditAt).inDays
-      : 0;
+  final lastEdit = lastEditAt?.toLocal();
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final isStale = lastEdit != null && !today.isBefore(_staleDate(lastEdit));
   switch (status) {
     case ProjectStatus.underPricing:
       return _StatusMeta(
-        accent: daysSinceEdit > 20 ? Colors.red : AppColors.of(context).primary,
+        accent: isStale ? Colors.red : AppColors.of(context).primary,
         icon: Icons.calculate_rounded,
         groupLabel: 'العرض',
       );
     case ProjectStatus.pendingSignature:
       return _StatusMeta(
-        accent: daysSinceEdit > 20
-            ? Colors.red
-            : AppColors.of(context).statusOnHold,
+        accent: isStale ? Colors.red : AppColors.of(context).statusOnHold,
         icon: Icons.draw_rounded,
         groupLabel: 'التعاقد',
       );
     case ProjectStatus.execution:
       return _StatusMeta(
-        accent: daysSinceEdit > 20
-            ? Colors.red
-            : AppColors.of(context).secondary,
+        accent: isStale ? Colors.red : AppColors.of(context).secondary,
         icon: Icons.rocket_launch_rounded,
         groupLabel: projectType == ProjectType.design ? 'تصميم' : 'التنفيذ',
       );
     case ProjectStatus.completed:
       return _StatusMeta(
-        accent: daysSinceEdit > 20
-            ? Colors.red
-            : AppColors.of(context).statusCompleted,
+        accent: AppColors.of(context).statusCompleted,
         icon: Icons.verified_rounded,
         groupLabel: 'الإغلاق',
       );
     case ProjectStatus.draft:
       return _StatusMeta(
-        accent: daysSinceEdit > 20
-            ? Colors.red
-            : AppColors.of(context).textMuted,
+        accent: isStale ? Colors.red : AppColors.of(context).textMuted,
         icon: Icons.folder_rounded,
         groupLabel: 'مسودة',
       );
     default:
       return _StatusMeta(
-        accent: daysSinceEdit > 20
-            ? Colors.red
-            : AppColors.of(context).textMuted,
+        accent: isStale ? Colors.red : AppColors.of(context).textMuted,
         icon: Icons.folder_rounded,
         groupLabel: 'أخرى',
       );
   }
+}
+
+DateTime _staleDate(DateTime lastEdit) {
+  final month = DateUtils.addMonthsToMonthDate(lastEdit, 3);
+  final daysInMonth = DateUtils.getDaysInMonth(month.year, month.month);
+  return DateTime(month.year, month.month, lastEdit.day.clamp(1, daysInMonth));
 }
 
 double? _dateProgress(ProjectEntity project) {

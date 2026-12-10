@@ -27,8 +27,8 @@ class ProjectCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateFormat = DateFormat('dd MMM yyyy', 'ar');
-    final clientName = project.clientName?.trim();
-    final hasClientName = clientName != null && clientName.isNotEmpty;
+    final clientName = project.titledClientName;
+    final hasClientName = clientName.isNotEmpty;
     final nickname = project.clientNickname?.trim() ?? '';
     final showStartDate =
         project.status.canEditProjectDates && project.hasStartDate;

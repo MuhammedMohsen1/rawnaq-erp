@@ -122,6 +122,7 @@ class PricingCubit extends Cubit<PricingState> {
           pricingVersion: pricingVersion,
           projectName: projectMetadata['name'] as String?,
           clientName: projectMetadata['clientName'] as String?,
+          clientGender: projectMetadata['clientGender'] as String?,
           itemExpandedStates: itemExpandedStates,
           subItemExpandedStates: subItemExpandedStates,
           subItemProfitMargins: subItemProfitMargins,

@@ -333,6 +333,7 @@ class ProjectsRepositoryImpl implements ProjectsRepository {
       projectData['clientName'] = project.clientName?.isNotEmpty == true
           ? project.clientName
           : null;
+      projectData['clientGender'] = project.clientGender;
       projectData['clientNickname'] = project.clientNickname?.isNotEmpty == true
           ? project.clientNickname
           : null;

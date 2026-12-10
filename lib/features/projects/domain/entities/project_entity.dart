@@ -1,3 +1,4 @@
+import 'package:rawnaq/core/utils/client_title.dart';
 import 'package:equatable/equatable.dart';
 import '../enums/project_status.dart';
 import '../enums/project_type.dart';
@@ -76,6 +77,9 @@ class ProjectEntity extends Equatable {
   final String? description;
   final String? clientName;
   final String? clientNickname;
+  final String? clientGender;
+
+  String get titledClientName => formatClientName(clientName, clientGender);
   final String? clientPhone;
   final List<ProjectPhoneContact> clientContacts;
   final String? googleMapLink;
@@ -109,6 +113,7 @@ class ProjectEntity extends Equatable {
     this.description,
     this.clientName,
     this.clientNickname,
+    this.clientGender,
     this.clientPhone,
     this.clientContacts = const [],
     this.googleMapLink,
@@ -149,6 +154,7 @@ class ProjectEntity extends Equatable {
     description,
     clientName,
     clientNickname,
+    clientGender,
     clientPhone,
     clientContacts,
     googleMapLink,
@@ -184,6 +190,8 @@ class ProjectEntity extends Equatable {
     String? description,
     String? clientName,
     String? clientNickname,
+    String? clientGender,
+    bool clearClientGender = false,
     String? clientPhone,
     List<ProjectPhoneContact>? clientContacts,
     String? googleMapLink,
@@ -218,6 +226,7 @@ class ProjectEntity extends Equatable {
       description: description ?? this.description,
       clientName: clientName ?? this.clientName,
       clientNickname: clientNickname ?? this.clientNickname,
+      clientGender: clearClientGender ? null : clientGender ?? this.clientGender,
       clientPhone: clientPhone ?? this.clientPhone,
       clientContacts: clientContacts ?? this.clientContacts,
       googleMapLink: googleMapLink ?? this.googleMapLink,
