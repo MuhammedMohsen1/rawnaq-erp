@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/reset_password_page.dart';
-import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/dashboard/presentation/pages/home_page.dart';
 import '../../features/projects/domain/entities/project_entity.dart';
 import '../../features/projects/presentation/pages/projects_list_page.dart';
@@ -39,7 +38,6 @@ class AppRoutes {
   static const String login = '/login';
   static const String resetPassword = '/reset-password';
   static const String dashboard = '/dashboard';
-  static const String dashboardOverview = '/dashboard/overview';
   static const String unauthorized = '/unauthorized';
 
   // Projects
@@ -176,20 +174,6 @@ class AppRouter {
             path: AppRoutes.dashboard,
             pageBuilder: (context, state) =>
                 FadePageTransition(key: state.pageKey, child: const HomePage()),
-          ),
-
-          GoRoute(
-            path: AppRoutes.dashboardOverview,
-            redirect: (context, state) {
-              final auth = context.read<AuthBloc>().state;
-              return auth is AuthAuthenticated && auth.user.isAdmin
-                  ? null
-                  : AppRoutes.dashboard;
-            },
-            pageBuilder: (context, state) => FadePageTransition(
-              key: state.pageKey,
-              child: const DashboardPage(),
-            ),
           ),
 
           GoRoute(

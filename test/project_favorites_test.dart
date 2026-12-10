@@ -25,7 +25,7 @@ class _TestAuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
             id: 'person',
             email: 'person@example.test',
             name: 'Person',
-            role: 'designer',
+            role: 'admin',
             isActive: true,
             createdAt: DateTime(2026),
           ),
@@ -112,10 +112,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('الصفحة الرئيسية'), findsOneWidget);
+    expect(find.text('نظرة عامة'), findsNothing);
     expect(find.text('مشاريع التصميم'), findsOneWidget);
     expect(find.text('مشاريع التنفيذ'), findsOneWidget);
     expect(find.text('Favorite design'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('مشاريع التنفيذ')).dy,
+      lessThan(tester.getTopLeft(find.text('مشاريع التصميم')).dy),
+    );
     expect(find.text('Ordinary project'), findsNothing);
     await tester.tap(find.text('Favorite execution'));
     await tester.pumpAndSettle();

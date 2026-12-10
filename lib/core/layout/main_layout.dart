@@ -113,7 +113,6 @@ class MainLayout extends StatelessWidget {
     BuildContext context,
   ) {
     if (currentPath == AppRoutes.dashboard) return 'الصفحة الرئيسية';
-    if (currentPath == AppRoutes.dashboardOverview) return 'نظرة عامة';
     if (currentPath == AppRoutes.siteEngineerOngoingProjects) {
       return 'مشاريع التنفيذ';
     }

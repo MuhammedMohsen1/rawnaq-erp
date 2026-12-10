@@ -18,17 +18,12 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthBloc>().state;
     if (auth is! AuthAuthenticated) return const SizedBox.shrink();
-    return _FavoriteProjectsView(
-      key: ValueKey(auth.user.id),
-      showOverview: auth.user.isAdmin,
-    );
+    return _FavoriteProjectsView(key: ValueKey(auth.user.id));
   }
 }
 
 class _FavoriteProjectsView extends StatefulWidget {
-  final bool showOverview;
-
-  const _FavoriteProjectsView({super.key, required this.showOverview});
+  const _FavoriteProjectsView({super.key});
 
   @override
   State<_FavoriteProjectsView> createState() => _FavoriteProjectsViewState();
@@ -52,28 +47,6 @@ class _FavoriteProjectsViewState extends State<_FavoriteProjectsView> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(24),
         children: [
-          Wrap(
-            spacing: 16,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                'الصفحة الرئيسية',
-                style: AppTextStyles.of(context).pageTitle,
-              ),
-              IconButton(
-                tooltip: 'تحديث المفضلة',
-                onPressed: _refresh,
-                icon: const Icon(Icons.refresh_rounded),
-              ),
-              if (widget.showOverview)
-                TextButton(
-                  onPressed: () => context.push(AppRoutes.dashboardOverview),
-                  child: const Text('نظرة عامة'),
-                ),
-            ],
-          ),
-          const SizedBox(height: 24),
           FutureBuilder(
             future: _favorites,
             builder: (context, snapshot) {
@@ -97,21 +70,21 @@ class _FavoriteProjectsViewState extends State<_FavoriteProjectsView> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _FavoriteProjectSection(
-                      title: 'مشاريع التصميم',
-                      emptyMessage: 'لا توجد مشاريع تصميم مفضلة',
-                      projects: projects
-                          .where(
-                            (project) => project.type == ProjectType.design,
-                          )
-                          .toList(),
-                    ),
-                    const SizedBox(height: 24),
-                    _FavoriteProjectSection(
                       title: 'مشاريع التنفيذ',
                       emptyMessage: 'لا توجد مشاريع تنفيذ مفضلة',
                       projects: projects
                           .where(
                             (project) => project.type == ProjectType.execution,
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 24),
+                    _FavoriteProjectSection(
+                      title: 'مشاريع التصميم',
+                      emptyMessage: 'لا توجد مشاريع تصميم مفضلة',
+                      projects: projects
+                          .where(
+                            (project) => project.type == ProjectType.design,
                           )
                           .toList(),
                     ),
@@ -147,25 +120,11 @@ class _FavoriteProjectSection extends StatelessWidget {
         if (projects.isEmpty)
           Text(emptyMessage, style: AppTextStyles.of(context).bodyMedium)
         else
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const spacing = 12.0;
-              final columns = constraints.maxWidth < 620 ? 1 : 2;
-              final width =
-                  (constraints.maxWidth - spacing * (columns - 1)) / columns;
-              return Wrap(
-                spacing: spacing,
-                runSpacing: spacing,
-                children: [
-                  for (final project in projects)
-                    SizedBox(
-                      width: width,
-                      child: _FavoriteProjectCard(project),
-                    ),
-                ],
-              );
-            },
-          ),
+          for (final project in projects)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _FavoriteProjectCard(project),
+            ),
       ],
     );
   }
