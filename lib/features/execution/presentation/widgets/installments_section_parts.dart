@@ -77,29 +77,27 @@ class InstallmentsSectionHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Row(
+          Wrap(
+            spacing: 32,
+            runSpacing: 16,
             children: [
-              if (isAdminOrManager) ...[
+              if (isAdminOrManager)
                 InstallmentsSummaryItem(
                   label: 'إجمالي السعر',
                   value: totalPrice,
                   color: AppColors.of(context).primary,
                 ),
-                const SizedBox(width: 32),
-              ],
               InstallmentsSummaryItem(
                 label: costLabel,
                 value: totalCost,
                 color: AppColors.of(context).textPrimary,
               ),
-              if (isAdminOrManager) ...[
-                const SizedBox(width: 32),
+              if (isAdminOrManager)
                 InstallmentsSummaryItem(
                   label: 'الربح',
                   value: totalProfit,
                   color: AppColors.of(context).success,
                 ),
-              ],
             ],
           ),
         ],
