@@ -11,7 +11,8 @@ class InstallmentsSectionHeader extends StatelessWidget {
   final double totalPrice;
   final double totalCost;
   final double totalProfit;
-  final double profitPercentage;
+  final double? profitPercentage;
+  final String costLabel;
   final VoidCallback? onOpenDialog;
 
   const InstallmentsSectionHeader({
@@ -20,12 +21,14 @@ class InstallmentsSectionHeader extends StatelessWidget {
     required this.totalPrice,
     required this.totalCost,
     required this.totalProfit,
-    required this.profitPercentage,
+    this.profitPercentage,
+    this.costLabel = 'إجمالي التكلفة',
     this.onOpenDialog,
   });
 
   @override
   Widget build(BuildContext context) {
+    final profitPercentage = this.profitPercentage;
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -49,7 +52,7 @@ class InstallmentsSectionHeader extends StatelessWidget {
                       icon: const Icon(Icons.open_in_new),
                       tooltip: 'فتح جدول الدفعات',
                     ),
-                  if (isAdminOrManager)
+                  if (isAdminOrManager && profitPercentage != null)
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -85,7 +88,7 @@ class InstallmentsSectionHeader extends StatelessWidget {
                 const SizedBox(width: 32),
               ],
               InstallmentsSummaryItem(
-                label: 'إجمالي التكلفة',
+                label: costLabel,
                 value: totalCost,
                 color: AppColors.of(context).textPrimary,
               ),

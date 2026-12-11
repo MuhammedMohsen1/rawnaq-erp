@@ -70,9 +70,7 @@ class InstallmentsSection extends StatelessWidget {
 class PaymentScheduleDialog extends StatelessWidget {
   final List<PaymentPhaseModel> paymentSchedule;
   final double totalPrice;
-  final double totalCost;
-  final double totalProfit;
-  final double profitPercentage;
+  final double actualExpenses;
   final bool isAdminOrManager;
   final bool isReadOnly;
   final VoidCallback? onEditSchedule;
@@ -84,9 +82,7 @@ class PaymentScheduleDialog extends StatelessWidget {
     super.key,
     required this.paymentSchedule,
     required this.totalPrice,
-    required this.totalCost,
-    required this.totalProfit,
-    required this.profitPercentage,
+    required this.actualExpenses,
     required this.isAdminOrManager,
     this.isReadOnly = false,
     this.onEditSchedule,
@@ -130,9 +126,9 @@ class PaymentScheduleDialog extends StatelessWidget {
             InstallmentsSectionHeader(
               isAdminOrManager: isAdminOrManager,
               totalPrice: totalPrice,
-              totalCost: totalCost,
-              totalProfit: totalProfit,
-              profitPercentage: profitPercentage,
+              totalCost: actualExpenses,
+              costLabel: 'المصاريف الفعلية',
+              totalProfit: totalPrice - actualExpenses,
             ),
             Divider(height: 1, color: AppColors.of(context).border),
             Expanded(

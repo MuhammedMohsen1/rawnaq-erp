@@ -300,9 +300,7 @@ class _ExecutionLayout extends StatelessWidget {
       builder: (dialogContext) => PaymentScheduleDialog(
         paymentSchedule: state.dashboard.paymentSchedule,
         totalPrice: scheduleTotal,
-        totalCost: state.dashboard.totalBudget,
-        totalProfit: state.dashboard.totalProfit,
-        profitPercentage: state.dashboard.profitPercentage,
+        actualExpenses: state.dashboard.totalExpenses,
         isAdminOrManager: canViewProfitData,
         isReadOnly: !canEditExecution,
         onEditSchedule: canViewProfitData && canEditExecution
